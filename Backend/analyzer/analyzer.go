@@ -1,6 +1,7 @@
 package analyzer
 
 import (
+	commands "Backend/commands"
 	"errors"
 	"fmt"
 	"os"
@@ -20,7 +21,8 @@ func Lexer(input string) (string, error) {
 	switch tokens[0] {
 		case "mkdisk":
 			fmt.Println("Se reconoció el comando mkdisk")
-			return input, nil
+			res, err := commands.ParseMkdiskCommand(tokens[1:])
+			return res, err
 		case "rmdisk":
 			fmt.Println("Se reconoció el comando rmdisk")
 			return input, nil

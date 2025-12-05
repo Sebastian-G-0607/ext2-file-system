@@ -14,14 +14,14 @@ type commandRequest struct {
 }
 
 type goDiskResponse struct {
-	Status  string   `json:"status"`
-	Message string   `json:"message"`
+	Status  string `json:"status"`
+	Message string `json:"message"`
 	Results []string `json:"results"`
 }
 
 func parseCommand(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
-		http.Error(w, "Método no permitido", http.StatusMethodNotAllowed)
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
 
@@ -30,7 +30,7 @@ func parseCommand(w http.ResponseWriter, r *http.Request) {
 	err := json.NewDecoder(r.Body).Decode(&req)
 
 	if err != nil {
-		http.Error(w, "Error al leer el JSON: "+err.Error(), http.StatusBadRequest)
+		http.Error(w, "error reading JSON: "+err.Error(), http.StatusBadRequest)
 		return
 	}
 
@@ -40,7 +40,7 @@ func parseCommand(w http.ResponseWriter, r *http.Request) {
 	for _, cmd := range commands {
 		result, err := analyzer.Lexer(cmd)
 		if err != nil {
-			results = append(results, "Error en el comando: "+cmd+err.Error())
+			results = append(results, "error in command: " + cmd + err.Error())
 			continue
 		}
 		results = append(results, result)
@@ -49,7 +49,7 @@ func parseCommand(w http.ResponseWriter, r *http.Request) {
 	response := goDiskResponse{
 		Results: results,
 		Status:  "success",
-		Message: "Comando recibido: " + req.Command,
+		Message: "command received: " + req.Command,
 	}
 
 	w.Header().Set("Content-Type", "application/json")
@@ -61,7 +61,7 @@ func main() {
 	// definir ruta y asignar handler
 	http.HandleFunc("/parseCommand", parseCommand)
 
-	fmt.Println("Servidor corriendo en el puerto 8080...")
+	fmt.Println("server running on port 8080...")
 
 	// iniciar servidor
 	log.Fatal(http.ListenAndServe(":8080", nil))
