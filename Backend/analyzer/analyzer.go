@@ -1,0 +1,76 @@
+package analyzer
+
+import (
+	"errors"
+	"fmt"
+	"os"
+	"os/exec"
+	"strings"
+)
+
+func Lexer(input string) (string, error) {
+
+	// dividir la entrada en tokens
+	tokens := strings.Fields(input)
+
+	if len(tokens) == 0 {
+		return "", errors.New("no se recibió ningún comando válido")
+	}
+
+	switch tokens[0] {
+		case "mkdisk":
+			fmt.Println("Se reconoció el comando mkdisk")
+			return input, nil
+		case "rmdisk":
+			fmt.Println("Se reconoció el comando rmdisk")
+			return input, nil
+		case "fdisk":
+			fmt.Println("Se reconoció el comando fdisk")
+			return input, nil
+		case "mount":
+			fmt.Println("Se reconoció el comando mount")
+			return input, nil
+		case "mounted":
+			fmt.Println("Se reconoció el comando mounted")
+			return input, nil
+		case "mkfs":
+			fmt.Println("Se reconoció el comando mkfs")
+			return input, nil
+		case "cat":
+			fmt.Println("Se reconoció el comando cat")
+			return input, nil
+		case "login":
+			fmt.Println("Se reconoció el comando login")
+			return input, nil
+		case "logout":
+			fmt.Println("Se reconoció el comando logout")
+			return input, nil
+		case "mkgrp":
+			fmt.Println("Se reconoció el comando mkgrp")
+			return input, nil
+		case "mkusr":
+			fmt.Println("Se reconoció el comando mkusr")
+			return input, nil
+		case "mkfile":
+			fmt.Println("Se reconoció el comando mkfile")
+			return input, nil
+		case "mkdir":
+			fmt.Println("Se reconoció el comando mkdir")
+			return input, nil
+		case "rep":
+			fmt.Println("Se reconoció el comando rep")
+			return input, nil
+		case "clear":
+			// Crea un comando para limpiar la terminal
+			cmd := exec.Command("clear")
+			cmd.Stdout = os.Stdout
+			err := cmd.Run()
+			if err != nil {
+				return "", errors.New("error al limpiar la terminal")
+			}
+			return "", nil // Devuelve nil si el comando se ejecutó correctamente
+		default:
+			// Si el comando no es reconocido, devuelve un error
+			return "", fmt.Errorf("comando desconocido: %s", tokens[0])
+	}
+}

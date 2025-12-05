@@ -1,6 +1,7 @@
 package main
 
 import (
+	analyzer "Backend/analyzer"
 	"encoding/json"
 	"fmt"
 	"log"
@@ -13,8 +14,9 @@ type commandRequest struct {
 }
 
 type goDiskResponse struct {
-	Status  string `json:"status"`
-	Message string `json:"message"`
+	Status  string   `json:"status"`
+	Message string   `json:"message"`
+	Results []string `json:"results"`
 }
 
 func parseCommand(w http.ResponseWriter, r *http.Request) {
@@ -27,19 +29,25 @@ func parseCommand(w http.ResponseWriter, r *http.Request) {
 
 	err := json.NewDecoder(r.Body).Decode(&req)
 
-
 	if err != nil {
 		http.Error(w, "Error al leer el JSON: "+err.Error(), http.StatusBadRequest)
 		return
 	}
 
 	commands := strings.Split(req.Command, "\n")
+	var results []string
 
 	for _, cmd := range commands {
-		fmt.Println("Comando recibido:", cmd)
+		result, err := analyzer.Lexer(cmd)
+		if err != nil {
+			results = append(results, "Error en el comando: "+cmd+err.Error())
+			continue
+		}
+		results = append(results, result)
 	}
 
 	response := goDiskResponse{
+		Results: results,
 		Status:  "success",
 		Message: "Comando recibido: " + req.Command,
 	}
