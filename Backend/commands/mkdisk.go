@@ -1,13 +1,16 @@
 package commands
 
 import (
+	structures "Backend/structures"
 	utils "Backend/utils"
 	"errors"
 	"fmt"
+	"math/rand"
 	"os"
 	"regexp"
 	"strconv"
 	"strings"
+	"time"
 )
 
 /*
@@ -24,6 +27,7 @@ type MkdiskCommand struct {
 	size int
 	fit  string
 	unit string
+	name string
 }
 
 func ParseMkdiskCommand(parts []string) (string, error) {
@@ -115,6 +119,14 @@ func try_mkdiskCommand(mkdisk *MkdiskCommand) (string, error) {
 		fmt.Println("Error creating disk:", err)
 		return "", err
 	}
+	mkdisk.name = diskName
+
+	// crear estructura MBR y escribirla al inicio del disco (archivo)
+	err = createMBR(mkdisk, sizeBytes)
+	if err != nil {
+		fmt.Println("Error creating MBR:", err)
+		return "", err
+	}
 
 	return diskName, nil
 }
@@ -133,10 +145,11 @@ func makeDiskFile(mkdisk *MkdiskCommand, sizeInBytes int) (string, error) {
 		return "", err
 	}
 
-	var diskName string = wd + "/disks/" + prefixDiskName + char + ".mia"
-
+	var diskName = prefixDiskName + char + ".mia"
+	var diskPath string = wd + "/disks/" + prefixDiskName + char + ".mia"
+	
 	// Crear el archivo binario
-	file, err := os.Create(diskName)
+	file, err := os.Create(diskPath)
 	if err != nil {
 		fmt.Println("error creating file:", err)
 		return "", err
@@ -157,4 +170,32 @@ func makeDiskFile(mkdisk *MkdiskCommand, sizeInBytes int) (string, error) {
 	}
 
 	return diskName, nil
+}
+
+func createMBR(mkdisk *MkdiskCommand, sizeInBytes int) error {
+	// crear mbr con los parámetros especificados
+	mbr := &structures.MBR{
+		Mbr_tamano:           	int32(sizeInBytes),
+
+		Mbr_fecha_creacion:  	float32(time.Now().Unix()),
+
+		Mbr_dsk_signature: 		rand.Int31(),
+
+		Mbr_dsk_fit:       		[1]byte{mkdisk.fit[0]},
+
+		Mbr_partitions: 		[4]structures.Partition{
+			{Part_status: [1]byte{'0'}, Part_type: [1]byte{'0'}, Part_fit: [1]byte{'0'}, Part_start: -1, Part_s: -1, Part_name: [16]byte{'0'}, Part_correlative: -1, Part_id: [4]byte{'0'}},
+			{Part_status: [1]byte{'0'}, Part_type: [1]byte{'0'}, Part_fit: [1]byte{'0'}, Part_start: -1, Part_s: -1, Part_name: [16]byte{'0'}, Part_correlative: -1, Part_id: [4]byte{'0'}},
+			{Part_status: [1]byte{'0'}, Part_type: [1]byte{'0'}, Part_fit: [1]byte{'0'}, Part_start: -1, Part_s: -1, Part_name: [16]byte{'0'}, Part_correlative: -1, Part_id: [4]byte{'0'}},
+			{Part_status: [1]byte{'0'}, Part_type: [1]byte{'0'}, Part_fit: [1]byte{'0'}, Part_start: -1, Part_s: -1, Part_name: [16]byte{'0'}, Part_correlative: -1, Part_id: [4]byte{'0'}},
+		},
+	}
+
+	// Serializar el MBR en el archivo
+	err := mbr.WriteToFile(mkdisk.name)
+	if err != nil {
+		fmt.Println("Error:", err)
+	}
+
+	return nil
 }
