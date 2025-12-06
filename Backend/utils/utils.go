@@ -6,6 +6,9 @@ import (
 	"strings"
 )
 
+// prefijo para todos los nombres de los discos
+var prefixDiskName = "VIDIC-"
+
 func ToBytes(s int, u string) (int, error) {
 	switch u {
 	case "K":
@@ -15,6 +18,36 @@ func ToBytes(s int, u string) (int, error) {
 	default:
 		return 0, errors.New("invalid unit")
 	}
+}
+
+func MakeFileName() (string, string, error) {
+	// generar nombre único para el disco
+	wd, err := os.Getwd()
+	if err != nil {
+		return "", "", err
+	}
+
+	// obtener y actualizar el caracter actual para el nombre del disco
+	char, err := IncChar()
+	if err != nil {
+		return "", "", err
+	}
+
+	var diskName = prefixDiskName + char + ".mia"
+	var diskPath string = wd + "/disks/" + prefixDiskName + char + ".mia"
+
+	return diskName, diskPath, nil
+}
+
+func GetPathOfDisk(diskName string) (string, error) {
+	wd, err := os.Getwd()
+	if err != nil {
+		return "", err
+	}
+	
+	diskPath := wd + "/disks/" + diskName
+
+	return diskPath, nil
 }
 
 // devuelve el caracter actual y lo incrementa en el archivo current_disk.txt

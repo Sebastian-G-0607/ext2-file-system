@@ -14,8 +14,8 @@ type commandRequest struct {
 }
 
 type goDiskResponse struct {
-	Status  string `json:"status"`
-	Message string `json:"message"`
+	Status  string   `json:"status"`
+	Message string   `json:"message"`
 	Results []string `json:"results"`
 }
 
@@ -40,7 +40,7 @@ func parseCommand(w http.ResponseWriter, r *http.Request) {
 	for _, cmd := range commands {
 		result, err := analyzer.Lexer(cmd)
 		if err != nil {
-			results = append(results, "error in command: " + cmd + err.Error())
+			results = append(results, "error in command: '"+cmd+"' -> "+err.Error())
 			continue
 		}
 		results = append(results, result)

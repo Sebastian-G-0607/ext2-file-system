@@ -35,7 +35,7 @@ func ParseMkdiskCommand(parts []string) (string, error) {
 
 	parameters := strings.Join(parts, " ")
 
-	re := regexp.MustCompile(`-size=\d+|-unit=[kKmM]|-fit=[bBfFwW]{2}`)
+	re := regexp.MustCompile(`(?i)-size=\d+|-unit=[kKmM]|-fit=[bBfFwW]{2}`)
 
 	matches := re.FindAllString(parameters, -1)
 
@@ -133,21 +133,23 @@ func try_mkdiskCommand(mkdisk *MkdiskCommand) (string, error) {
 
 func makeDiskFile(mkdisk *MkdiskCommand, sizeInBytes int) (string, error) {
 
-	// generar nombre único para el disco
-	wd, err := os.Getwd()
-	if err != nil {
-		return "", err
-	}
+	// // generar nombre único para el disco
+	// wd, err := os.Getwd()
+	// if err != nil {
+	// 	return "", err
+	// }
 
-	// obtener y actualizar el caracter actual para el nombre del disco
-	char, err := utils.IncChar()
-	if err != nil {
-		return "", err
-	}
+	// // obtener y actualizar el caracter actual para el nombre del disco
+	// char, err := utils.IncChar()
+	// if err != nil {
+	// 	return "", err
+	// }
 
-	var diskName = prefixDiskName + char + ".mia"
-	var diskPath string = wd + "/disks/" + prefixDiskName + char + ".mia"
-	
+	// var diskName = prefixDiskName + char + ".mia"
+	// var diskPath string = wd + "/disks/" + prefixDiskName + char + ".mia"
+
+	var diskName, diskPath, err = utils.MakeFileName()
+
 	// Crear el archivo binario
 	file, err := os.Create(diskPath)
 	if err != nil {

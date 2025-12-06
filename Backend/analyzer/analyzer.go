@@ -20,12 +20,11 @@ func Lexer(input string) (string, error) {
 
 	switch tokens[0] {
 		case "mkdisk":
-			fmt.Println("Se reconoció el comando mkdisk")
 			res, err := commands.ParseMkdiskCommand(tokens[1:])
 			return res, err
 		case "rmdisk":
-			fmt.Println("Se reconoció el comando rmdisk")
-			return input, nil
+			res, err := commands.ParseRmdiskCommand(tokens[1:])
+			return res, err
 		case "fdisk":
 			fmt.Println("Se reconoció el comando fdisk")
 			return input, nil
