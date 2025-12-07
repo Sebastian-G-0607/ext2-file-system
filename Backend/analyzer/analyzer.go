@@ -26,8 +26,8 @@ func Lexer(input string) (string, error) {
 			res, err := commands.ParseRmdiskCommand(tokens[1:])
 			return res, err
 		case "fdisk":
-			fmt.Println("Se reconoció el comando fdisk")
-			return input, nil
+			res, err := commands.ParseFdiskCommand(tokens[1:])
+			return res, err
 		case "mount":
 			fmt.Println("Se reconoció el comando mount")
 			return input, nil

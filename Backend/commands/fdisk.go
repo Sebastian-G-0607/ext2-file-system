@@ -1,0 +1,187 @@
+package commands
+
+import (
+	structures "Backend/structures"
+	utils "Backend/utils"
+	"errors"
+	"fmt"
+	"regexp"
+	"strconv"
+	"strings"
+)
+
+type FdiskCommand struct {
+	size     int
+	unit     string
+	diskName string
+	typeP    string
+	fit      string
+	name     string
+}
+
+func ParseFdiskCommand(parts []string) (string, error) {
+	commandParams := &FdiskCommand{}
+
+	parameters := strings.Join(parts, " ")
+
+	re := regexp.MustCompile(`(?i)-size=\d+|-unit=[kKmMBb]|-fit=[bBfFwW]{2}|-diskname="[^"]+"|-type=[PEL]|-name="[^"]+"`)
+
+	matches := re.FindAllString(parameters, -1)
+
+	if len(matches) != len(parts) {
+		for _, token := range parts {
+			if !re.MatchString(token) {
+				return "", fmt.Errorf("unrecognized parameter: %s", token)
+			}
+		}
+	}
+
+	for _, match := range matches {
+		kv := strings.SplitN(match, "=", 2)
+		if len(kv) != 2 {
+			return "", fmt.Errorf("invalid parameter format: %s", match)
+		}
+		param, value := strings.ToLower(kv[0]), kv[1]
+
+		if strings.HasPrefix(value, "\"") && strings.HasSuffix(value, "\"") {
+			value = strings.Trim(value, "\"")
+		}
+
+		switch param {
+		case "-size":
+			size, err := strconv.Atoi(value)
+			if err != nil || size <= 0 {
+				return "", errors.New("size must be a positive integer")
+			}
+			commandParams.size = size
+
+		case "-unit":
+			if value != "K" && value != "M" && value != "B" {
+				return "", errors.New("unit must be K, M, or B")
+			}
+			commandParams.unit = strings.ToUpper(value)
+
+		case "-diskname":
+			if !strings.HasSuffix(value, ".mia") {
+				return "", errors.New("diskname must have .mia extension")
+			}
+			commandParams.diskName = value
+
+		case "-type":
+			if value != "P" && value != "E" && value != "L" {
+				return "", errors.New("type must be P, E, or L")
+			}
+			commandParams.typeP = strings.ToUpper(value)
+
+		case "-fit":
+			value = strings.ToUpper(value)
+			if value != "BF" && value != "FF" && value != "WF" {
+				return "", errors.New("fit must be BF, FF, or WF")
+			}
+			commandParams.fit = value
+
+		case "-name":
+			commandParams.name = value
+		default:
+			return "", fmt.Errorf("unknown parameter: %s", param)
+		}
+	}
+
+	if commandParams.size == 0 {
+		return "", errors.New("missing required parameter: -size")
+	}
+
+	if commandParams.unit == "" {
+		commandParams.unit = "K"
+	}
+
+	if commandParams.diskName == "" {
+		return "", errors.New("missing required parameter: -diskname")
+	}
+
+	if commandParams.typeP == "" {
+		commandParams.typeP = "P"
+	}
+
+	if commandParams.fit == "" {
+		commandParams.fit = "WF"
+	}
+
+	if commandParams.name == "" {
+		return "", errors.New("missing required parameter: -name")
+	}
+
+	partitionCreated, err := try_fdiskCommand(commandParams)
+	if err != nil {
+		return "", err
+	}
+
+	return partitionCreated, nil
+}
+
+func try_fdiskCommand(fdisk *FdiskCommand) (string, error) {
+	// convertir tamaño a bytes
+	sizeInBytes, err := utils.ToBytes(fdisk.size, fdisk.unit)
+	if err != nil {
+		fmt.Println("error converting size:", err)
+		return "", err
+	}
+
+	if fdisk.typeP == "P" {
+		// Crear partición primaria
+		partitionCreated, err := createPrimaryPartition(fdisk, sizeInBytes)
+		if err != nil {
+			fmt.Println("error while creating primary partition:", err)
+			return "", err
+		}
+		return partitionCreated, nil
+	} else if fdisk.typeP == "E" {
+		fmt.Println("extended partition")
+	} else if fdisk.typeP == "L" {
+		fmt.Println("logical partition")
+	}
+
+	return "", nil
+}
+
+func createPrimaryPartition(fdisk *FdiskCommand, sizeBytes int) (string, error) {
+	// Crear una instancia de MBR
+	var mbr_disk structures.MBR
+
+	// Deserializar la estructura MBR desde un archivo binario
+	err := mbr_disk.ReadFromFile(fdisk.diskName)
+	if err != nil {
+		fmt.Println("error reading MBR from "+fdisk.diskName, err)
+		return "", err
+	}
+
+	// obtener la primera partición disponible
+	availablePartition, partitionStart, index := mbr_disk.GetFirstFreePartition()
+	if availablePartition == nil {
+		return "", errors.New("there are already 4 partitions created")
+	}
+
+	// verificar si hay espacio suficiente
+	if !mbr_disk.HasEnoughSpace(index, partitionStart, sizeBytes) {
+		return "", errors.New("not enough space to create the partition")
+	}
+
+	// crear la partición con los parámetros proporcionados
+	availablePartition.CreatePartition(fdisk.typeP, fdisk.fit, partitionStart, sizeBytes, fdisk.name)
+
+	// colocar la partición en el MBR
+	mbr_disk.Mbr_partitions[index] = *availablePartition
+
+	// serializar el MBR en el archivo binario
+	err = mbr_disk.WriteToFile(fdisk.diskName)
+	if err != nil {
+		fmt.Println("Error:", err)
+	}
+
+	fmt.Println("new partition crated in " + fdisk.diskName)
+	mbr_disk.Print()
+
+	return "fdisk -> primary partition created: " + fdisk.name + " in " + fdisk.diskName, nil
+}
+
+

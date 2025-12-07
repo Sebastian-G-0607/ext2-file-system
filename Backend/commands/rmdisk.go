@@ -48,9 +48,13 @@ func ParseRmdiskCommand(parts []string) (string, error) {
 		}
 	}
 
+	if commandParams.diskName == "" {
+		return "", fmt.Errorf("diskname parameter is required")
+	}
+
 	removed, err := RemoveDisk(commandParams.diskName)
 
-	return removed, err
+	return fmt.Sprintf("rmdisk -> disk was removed successfully: %s", removed), err
 }
 
 func RemoveDisk(diskName string) (string, error) {
@@ -66,5 +70,5 @@ func RemoveDisk(diskName string) (string, error) {
 		return "", err
 	}
 
-	return fmt.Sprintf("Disk %s removed successfully", diskName), nil
+	return diskName, nil
 }

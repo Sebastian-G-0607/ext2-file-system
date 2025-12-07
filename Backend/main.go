@@ -40,7 +40,7 @@ func parseCommand(w http.ResponseWriter, r *http.Request) {
 	for _, cmd := range commands {
 		result, err := analyzer.Lexer(cmd)
 		if err != nil {
-			results = append(results, "error in command: '"+cmd+"' -> "+err.Error())
+			results = append(results, "error in command -> '"+cmd+"': "+err.Error())
 			continue
 		}
 		results = append(results, result)

@@ -102,11 +102,11 @@ func ParseMkdiskCommand(parts []string) (string, error) {
 		return "", err
 	}
 
-	return "mkdisk: disk was created: " + diskName, nil
+	return "mkdisk -> disk was created: " + diskName, nil
 }
 
 func try_mkdiskCommand(mkdisk *MkdiskCommand) (string, error) {
-	// calcular número de bytes
+	// calcular número de bytes segun size y unit
 	sizeBytes, err := utils.ToBytes(mkdisk.size, mkdisk.unit)
 	if err != nil {
 		fmt.Println("Error converting size:", err)
@@ -132,22 +132,6 @@ func try_mkdiskCommand(mkdisk *MkdiskCommand) (string, error) {
 }
 
 func makeDiskFile(mkdisk *MkdiskCommand, sizeInBytes int) (string, error) {
-
-	// // generar nombre único para el disco
-	// wd, err := os.Getwd()
-	// if err != nil {
-	// 	return "", err
-	// }
-
-	// // obtener y actualizar el caracter actual para el nombre del disco
-	// char, err := utils.IncChar()
-	// if err != nil {
-	// 	return "", err
-	// }
-
-	// var diskName = prefixDiskName + char + ".mia"
-	// var diskPath string = wd + "/disks/" + prefixDiskName + char + ".mia"
-
 	var diskName, diskPath, err = utils.MakeFileName()
 
 	// Crear el archivo binario
@@ -183,7 +167,7 @@ func createMBR(mkdisk *MkdiskCommand, sizeInBytes int) error {
 
 		Mbr_dsk_signature: 		rand.Int31(),
 
-		Mbr_dsk_fit:       		[1]byte{mkdisk.fit[0]},
+		Mbr_dsk_fit:       		[2]byte{mkdisk.fit[0], mkdisk.fit[1]},
 
 		Mbr_partitions: 		[4]structures.Partition{
 			{Part_status: [1]byte{'0'}, Part_type: [1]byte{'0'}, Part_fit: [1]byte{'0'}, Part_start: -1, Part_s: -1, Part_name: [16]byte{'0'}, Part_correlative: -1, Part_id: [4]byte{'0'}},
@@ -198,6 +182,9 @@ func createMBR(mkdisk *MkdiskCommand, sizeInBytes int) error {
 	if err != nil {
 		fmt.Println("Error:", err)
 	}
+
+	fmt.Println("MBR created successfully in " + mkdisk.name)
+	mbr.Print()
 
 	return nil
 }

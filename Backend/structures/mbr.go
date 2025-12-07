@@ -1,7 +1,10 @@
 package structures
 
 import (
+	utils "Backend/utils"
+	"bytes"
 	"encoding/binary"
+	"fmt"
 	"os"
 )
 
@@ -9,9 +12,11 @@ type MBR struct {
 	Mbr_tamano 			int32
 	Mbr_fecha_creacion 	float32
 	Mbr_dsk_signature 	int32
-	Mbr_dsk_fit 		[1]byte
+	Mbr_dsk_fit 		[2]byte
 	Mbr_partitions 		[4]Partition
 }
+
+// métodos de MBR
 
 func (mbr *MBR) WriteToFile(diskName string) error {
 	wd, err := os.Getwd()
@@ -33,4 +38,81 @@ func (mbr *MBR) WriteToFile(diskName string) error {
 	}
 
 	return nil
+}
+
+func (mbr *MBR) ReadFromFile(diskPath string) error {
+	// obtener la ruta del disco
+	path, nil := utils.GetPathOfDisk(diskPath)
+	
+	// leer el archivo binario
+	file, err := os.Open(path)
+	if err != nil {
+		return err
+	}
+	defer file.Close()
+
+	// tamaño del mbr en bytes
+	mbrSize := binary.Size(mbr)
+	if mbrSize <= 0 {
+		return fmt.Errorf("invalid MBR size: %d", mbrSize)
+	}
+
+	// leer los primeros bytes del archivo que corresponden al tamaño del mbr
+	buffer := make([]byte, mbrSize)
+	_, err = file.Read(buffer)
+	if err != nil {
+		return err
+	}
+
+	// deserializar los bytes leídos
+	reader := bytes.NewReader(buffer)
+	err = binary.Read(reader, binary.LittleEndian, mbr)
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (mbr *MBR) HasEnoughSpace(i int, start int, size int) bool {
+	for j := i; j < len(mbr.Mbr_partitions); j++ {
+		if mbr.Mbr_partitions[j].Part_status[0] != byte('0') {
+			startNextPartition := mbr.Mbr_partitions[j].Part_start
+			if start+size <= int(startNextPartition) {
+				return true
+			}
+		}
+	}
+	return (start + size) <= int(mbr.Mbr_tamano)
+}
+
+func (mbr *MBR) GetFirstFreePartition() (*Partition, int, int) {
+	// Calcular el offset para el start de la partición
+	offset := binary.Size(mbr) // Tamaño del MBR en bytes
+
+	// recorrer las particiones del mbr
+	for i := 0; i < len(mbr.Mbr_partitions); i++ {
+		// si la partición está libre
+		if mbr.Mbr_partitions[i].Part_status[0] == byte('0') && mbr.Mbr_partitions[i].Part_fit[0] == byte('0') && mbr.Mbr_partitions[i].Part_start == -1 {
+			// devolver la partición, el offset y el índice
+			return &mbr.Mbr_partitions[i], offset, i
+		} else {
+			// Calcular el nuevo offset para la siguiente partición, es decir, sumar el tamaño de la partición
+			offset += int(mbr.Mbr_partitions[i].Part_s)
+		}
+	}
+	return nil, -1, -1
+}
+
+func (mbr *MBR) Print() {
+	fmt.Println("=====================================")
+	fmt.Println("-> MBR Size:", mbr.Mbr_tamano)
+	fmt.Println("-> MBR Creation Date:", mbr.Mbr_fecha_creacion)
+	fmt.Println("-> MBR Disk Signature:", mbr.Mbr_dsk_signature)
+	fmt.Println("-> MBR Disk Fit:", string(mbr.Mbr_dsk_fit[:]))
+	fmt.Println("-> Partitions:")
+	for _, partition := range mbr.Mbr_partitions {
+		partition.Print()
+	}
+	fmt.Println("=====================================")
 }
