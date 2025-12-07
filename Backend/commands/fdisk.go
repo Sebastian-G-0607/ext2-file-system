@@ -128,15 +128,21 @@ func try_fdiskCommand(fdisk *FdiskCommand) (string, error) {
 	}
 
 	if fdisk.typeP == "P" {
-		// Crear partición primaria
 		partitionCreated, err := createPrimaryPartition(fdisk, sizeInBytes)
 		if err != nil {
 			fmt.Println("error while creating primary partition:", err)
 			return "", err
 		}
 		return partitionCreated, nil
+
 	} else if fdisk.typeP == "E" {
-		fmt.Println("extended partition")
+		partitionCreated, err := createExtendedPartition(fdisk, sizeInBytes)
+		if err != nil {
+			fmt.Println("error while creating extended partition:", err)
+			return "", err
+		}
+		return partitionCreated, nil
+
 	} else if fdisk.typeP == "L" {
 		fmt.Println("logical partition")
 	}
@@ -179,9 +185,86 @@ func createPrimaryPartition(fdisk *FdiskCommand, sizeBytes int) (string, error) 
 	}
 
 	fmt.Println("new partition crated in " + fdisk.diskName)
-	mbr_disk.Print()
+	// mbr_disk.Print()
+	mbr_disk.PrintDetailed(fdisk.diskName)
 
 	return "fdisk -> primary partition created: " + fdisk.name + " in " + fdisk.diskName, nil
 }
 
+func createExtendedPartition(fdisk *FdiskCommand, sizeBytes int) (string, error) {
+	// Crear una instancia de MBR
+	var mbr_disk structures.MBR
 
+	// Deserializar la estructura MBR desde un archivo binario
+	err := mbr_disk.ReadFromFile(fdisk.diskName)
+	if err != nil {
+		fmt.Println("error reading MBR from "+fdisk.diskName, err)
+		return "", err
+	}
+
+	// verificar si ya existe una partición extendida
+	if mbr_disk.HasExtendedPartition() {
+		return "", errors.New("there is already an extended partition")
+	}
+
+	// obtener la primera partición disponible
+	availablePartition, partitionStart, index := mbr_disk.GetFirstFreePartition()
+	if availablePartition == nil {
+		return "", errors.New("there are already 4 partitions created")
+	}
+
+	// verificar si hay espacio suficiente
+	if !mbr_disk.HasEnoughSpace(index, partitionStart, sizeBytes) {
+		return "", errors.New("not enough space to create the partition")
+	}
+
+	// crear la partición con los parámetros proporcionados
+	availablePartition.CreatePartition(fdisk.typeP, fdisk.fit, partitionStart, sizeBytes, fdisk.name)
+
+	// crear el EBR y escribirlo en el archivo al inicio de la partición extendida
+	err = createEBR(fdisk, partitionStart)
+
+	if err != nil {
+		fmt.Println("error creating EBR for extended partition:", err)
+		return "", err
+	}
+
+	// colocar la partición en el MBR
+	mbr_disk.Mbr_partitions[index] = *availablePartition
+
+	// serializar el MBR en el archivo binario
+	err = mbr_disk.WriteToFile(fdisk.diskName)
+	if err != nil {
+		fmt.Println("Error:", err)
+	}
+
+	fmt.Println("new partition crated in " + fdisk.diskName)
+	// mbr_disk.Print()
+	mbr_disk.PrintDetailed(fdisk.diskName)
+
+	return "fdisk -> primary partition created: " + fdisk.name + " in " + fdisk.diskName, nil
+}
+
+func createEBR(fdisk *FdiskCommand, start int) error {
+	ebr := &structures.EBR{
+		Ebr_part_mount: [1]byte{'0'}, //status inactive
+		Ebr_part_fit:   [1]byte{fdisk.fit[0]},
+		Ebr_part_start: -1,
+		Ebr_part_s:     -1,
+		Ebr_part_next:  -1,
+		Ebr_part_name:  [16]byte{'0'},
+	}
+
+	err := ebr.WriteToFile(fdisk.diskName, start)
+	if err != nil {
+		fmt.Println("error creating EBR:", err)
+		return err
+	}
+
+	fmt.Println("EBR successfully created in: " + fdisk.diskName)
+	ebr.Print()
+
+	ebr.ReadFromFile(fdisk.diskName, int32(start))
+
+	return nil
+}
