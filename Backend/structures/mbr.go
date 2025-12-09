@@ -11,11 +11,11 @@ import (
 )
 
 type MBR struct {
-	Mbr_tamano 			int32
-	Mbr_fecha_creacion 	float32
-	Mbr_dsk_signature 	int32
-	Mbr_dsk_fit 		[2]byte
-	Mbr_partitions 		[4]Partition
+	Mbr_tamano         int32
+	Mbr_fecha_creacion float32
+	Mbr_dsk_signature  int32
+	Mbr_dsk_fit        [2]byte
+	Mbr_partitions     [4]Partition
 }
 
 // métodos de MBR
@@ -46,7 +46,7 @@ func (mbr *MBR) WriteToFile(diskName string) error {
 func (mbr *MBR) ReadFromFile(diskPath string) error {
 	// obtener la ruta del disco
 	path, nil := utils.GetPathOfDisk(diskPath)
-	
+
 	// leer el archivo binario
 	file, err := os.Open(path)
 	if err != nil {
@@ -119,12 +119,13 @@ func (mbr *MBR) HasExtendedPartition() bool {
 // obtener partición por nombre
 func (mbr *MBR) GetPartitionByName(name string) (*Partition, int) {
 	for i, partition := range mbr.Mbr_partitions {
-		name := strings.Trim(string(partition.Part_name[:]), "\x00 ")
+		partitionName := strings.Trim(string(partition.Part_name[:]), "\x00 ")
 		inputName := strings.Trim(name, "\x00 ")
-		if strings.EqualFold(name, inputName) {
+		if strings.EqualFold(partitionName, inputName) {
 			return &partition, i
 		}
 	}
+	fmt.Println("no partition found with name:", name)
 	return nil, -1
 }
 
@@ -144,39 +145,55 @@ func (mbr *MBR) GetPartitionByID(id string) (*Partition, error) {
 }
 
 func (mbr *MBR) PrintDetailed(diskName string) {
-	fmt.Println("=====================================")
-	fmt.Println("-> MBR Size:", mbr.Mbr_tamano)
-	fmt.Println("-> MBR Creation Date:", mbr.Mbr_fecha_creacion)
-	fmt.Println("-> MBR Disk Signature:", mbr.Mbr_dsk_signature)
-	fmt.Println("-> MBR Disk Fit:", string(mbr.Mbr_dsk_fit[:]))
-	fmt.Println("-> Partitions:")
+	output := mbr.ToStringDetailed(diskName)
+	fmt.Print(output)
+}
+
+func (mbr *MBR) ToStringDetailed(diskName string) string {
+	var sb strings.Builder
+	sb.WriteString("=====================================\n")
+	sb.WriteString(fmt.Sprintf("   Disk Name: %s\n", diskName))
+	sb.WriteString(fmt.Sprintf("-> MBR Size: %d\n", mbr.Mbr_tamano))
+	sb.WriteString(fmt.Sprintf("-> MBR Creation Date: %f\n", mbr.Mbr_fecha_creacion))
+	sb.WriteString(fmt.Sprintf("-> MBR Disk Signature: %d\n", mbr.Mbr_dsk_signature))
+	sb.WriteString(fmt.Sprintf("-> MBR Disk Fit: %s\n", string(mbr.Mbr_dsk_fit[:])))
+	sb.WriteString("-> Partitions:\n")
 	for _, partition := range mbr.Mbr_partitions {
 		if partition.Part_type[0] == byte('E') {
-			partition.Print()
-			printExtendedPartitionEBRs(diskName, partition.Part_start)
+			sb.WriteString(partition.ToString())
+			ebrString, _ := getExtendedPartitionEBRsString(diskName, partition.Part_start)
+			sb.WriteString(ebrString)
 		} else {
-			partition.Print()
+			sb.WriteString(partition.ToString())
 		}
 	}
-	fmt.Println("=====================================")
+	sb.WriteString("=====================================\n")
+	return sb.String()
 }
 
 func (mbr *MBR) Print() {
-	fmt.Println("=====================================")
-	fmt.Println("-> MBR Size:", mbr.Mbr_tamano)
-	fmt.Println("-> MBR Creation Date:", mbr.Mbr_fecha_creacion)
-	fmt.Println("-> MBR Disk Signature:", mbr.Mbr_dsk_signature)
-	fmt.Println("-> MBR Disk Fit:", string(mbr.Mbr_dsk_fit[:]))
-	fmt.Println("-> Partitions:")
-	for _, partition := range mbr.Mbr_partitions {
-		partition.Print()
-	}
-	fmt.Println("=====================================")
+	output := mbr.ToString()
+	fmt.Print(output)
 }
 
-func printExtendedPartitionEBRs (diskName string, start int32) error {
+func (mbr *MBR) ToString() string {
+	var sb strings.Builder
+	sb.WriteString("=====================================\n")
+	sb.WriteString(fmt.Sprintf("-> MBR Size: %d\n", mbr.Mbr_tamano))
+	sb.WriteString(fmt.Sprintf("-> MBR Creation Date: %f\n", mbr.Mbr_fecha_creacion))
+	sb.WriteString(fmt.Sprintf("-> MBR Disk Signature: %d\n", mbr.Mbr_dsk_signature))
+	sb.WriteString(fmt.Sprintf("-> MBR Disk Fit: %s\n", string(mbr.Mbr_dsk_fit[:])))
+	sb.WriteString("-> Partitions:\n")
+	for _, partition := range mbr.Mbr_partitions {
+		sb.WriteString(partition.ToString())
+	}
+	sb.WriteString("=====================================\n")
+	return sb.String()
+}
+
+func printExtendedPartitionEBRs(diskName string, start int32) error {
 	tempEBR := &EBR{}
-	
+
 	err := tempEBR.ReadFromFile(diskName, start)
 	if err != nil {
 		fmt.Println("error reading EBR from extended partition:", err)
@@ -190,4 +207,26 @@ func printExtendedPartitionEBRs (diskName string, start int32) error {
 		tempEBR.Print()
 		return nil
 	}
+}
+
+func getExtendedPartitionEBRsString(diskName string, start int32) (string, error) {
+	var sb strings.Builder
+	tempEBR := &EBR{}
+
+	err := tempEBR.ReadFromFile(diskName, start)
+	if err != nil {
+		return "", err
+	}
+
+	sb.WriteString(tempEBR.ToString())
+
+	if tempEBR.Ebr_part_next != -1 {
+		nextEBRs, err := getExtendedPartitionEBRsString(diskName, tempEBR.Ebr_part_next)
+		if err != nil {
+			return sb.String(), err
+		}
+		sb.WriteString(nextEBRs)
+	}
+
+	return sb.String(), nil
 }

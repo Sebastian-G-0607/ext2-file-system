@@ -110,3 +110,30 @@ func GetLetterFromDisk(path string) (string, error) {
 
 	return letter, nil
 }
+
+// GetAllDisksInDirectory obtiene todos los archivos .mia del directorio disks/
+func GetAllDisksInDirectory() ([]string, error) {
+	wd, err := os.Getwd()
+	if err != nil {
+		return nil, err
+	}
+
+	disksPath := wd + "/disks/"
+
+	// Leer el directorio
+	files, err := os.ReadDir(disksPath)
+	if err != nil {
+		return nil, err
+	}
+
+	var diskNames []string
+
+	// Filtrar solo archivos .mia
+	for _, file := range files {
+		if !file.IsDir() && strings.HasSuffix(file.Name(), ".mia") {
+			diskNames = append(diskNames, file.Name())
+		}
+	}
+
+	return diskNames, nil
+}

@@ -35,13 +35,26 @@ func (p *Partition) MountPartitionInMemory(correlative int, id string) error {
 }
 
 func (p *Partition) Print() {
-	fmt.Println("=====================================")
-	fmt.Println("  -> Partition Name:", string(p.Part_name[:]))
-	fmt.Println("  -> Status:", string(p.Part_status[:]))
-	fmt.Println("  -> Type:", string(p.Part_type[:]))
-	fmt.Println("  -> Fit:", string(p.Part_fit[:]))
-	fmt.Println("  -> Start:", p.Part_start)
-	fmt.Println("  -> Size:", p.Part_s)
-	fmt.Println("  -> Correlative:", p.Part_correlative)
-	fmt.Println("  -> ID:", string(p.Part_id[:]))
+	output := p.ToString()
+	fmt.Print(output)
+}
+
+func (p *Partition) ToString() string {
+	return fmt.Sprintf("=====================================\n"+
+		"  -> Partition Name: %s\n"+
+		"  -> Status: %s\n"+
+		"  -> Type: %s\n"+
+		"  -> Fit: %s\n"+
+		"  -> Start: %d\n"+
+		"  -> Size: %d\n"+
+		"  -> Correlative: %d\n"+
+		"  -> ID: %s\n",
+		string(p.Part_name[:]),
+		string(p.Part_status[:]),
+		string(p.Part_type[:]),
+		string(p.Part_fit[:]),
+		p.Part_start,
+		p.Part_s,
+		p.Part_correlative,
+		string(p.Part_id[:]))
 }

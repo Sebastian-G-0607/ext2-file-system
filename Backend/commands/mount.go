@@ -1,9 +1,9 @@
 package commands
 
 import (
+	global "Backend/global"
 	structures "Backend/structures"
 	utils "Backend/utils"
-	global "Backend/global"
 	"errors"
 	"fmt"
 	"regexp"
@@ -11,8 +11,8 @@ import (
 )
 
 type MountCommand struct {
-	path     string		// nombre del disco
-	name     string		// nombre para darle a la partición
+	path string // nombre del disco
+	name string // nombre para darle a la partición
 }
 
 func ParseMountCommand(parts []string) (string, error) {
@@ -20,7 +20,7 @@ func ParseMountCommand(parts []string) (string, error) {
 
 	parameters := strings.Join(parts, " ")
 
-	re := regexp.MustCompile(`(?i)-path="[^"]+"|-path=[^\s]+|-name="[^"]+"|-name=[^\s]+`)
+	re := regexp.MustCompile(`(?i)-diskname="[^"]+"|-diskname=[^\s]+|-name="[^"]+"|-name=[^\s]+`)
 
 	matches := re.FindAllString(parameters, -1)
 
@@ -44,9 +44,9 @@ func ParseMountCommand(parts []string) (string, error) {
 		}
 
 		switch param {
-		case "-path":
+		case "-diskname":
 			if value == "" {
-				return "", errors.New("path cannot be empty")
+				return "", errors.New("diskname cannot be empty")
 			}
 			commandParams.path = value
 		case "-name":
@@ -65,7 +65,7 @@ func ParseMountCommand(parts []string) (string, error) {
 		return "", err
 	}
 
-	return "mount -> partition created with id:" +mounted, nil
+	return "mount -> partition created with id:" + mounted, nil
 }
 
 func MountPartition(mount *MountCommand) (string, error) {
@@ -82,6 +82,12 @@ func MountPartition(mount *MountCommand) (string, error) {
 	if partition == nil {
 		fmt.Println("error: partition does not exist")
 		return "", errors.New("partition does not exist")
+	}
+
+	// si el tipo de partición no es Primaria, error
+	if partition.Part_type[0] != byte('P') {
+		fmt.Println("error: only primary partitions can be mounted")
+		return "", errors.New("only primary partitions can be mounted")
 	}
 
 	// generar id único para la partición

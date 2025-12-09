@@ -9,12 +9,12 @@ import (
 )
 
 type EBR struct {
-	Ebr_part_mount [1]byte		// partition status -> '0' unmounted, '1' mounted
-	Ebr_part_fit   [1]byte		// partition fit -> BF | FF | WF
-	Ebr_part_start int32		// start byte of logical partition
-	Ebr_part_s     int32		// size of logical partition
-	Ebr_part_next  int32		// next EBR byte offset
-	Ebr_part_name  [16]byte		// partition name
+	Ebr_part_mount [1]byte  // partition status -> '0' unmounted, '1' mounted
+	Ebr_part_fit   [1]byte  // partition fit -> BF | FF | WF
+	Ebr_part_start int32    // start byte of logical partition
+	Ebr_part_s     int32    // size of logical partition
+	Ebr_part_next  int32    // next EBR byte offset
+	Ebr_part_name  [16]byte // partition name
 }
 
 func (ebr *EBR) WriteToFile(diskName string, start int) error {
@@ -88,11 +88,22 @@ func (ebr *EBR) ReadFromFile(diskName string, start int32) error {
 }
 
 func (ebr *EBR) Print() {
-	fmt.Println("=====================================")
-	fmt.Println("    -> EBR status:", string(ebr.Ebr_part_mount[:]))
-	fmt.Println("    -> EBR fit:", string(ebr.Ebr_part_fit[:]))
-	fmt.Println("    -> EBR start:", ebr.Ebr_part_start)
-	fmt.Println("    -> EBR size:", ebr.Ebr_part_s)
-	fmt.Println("    -> EBR next:", ebr.Ebr_part_next)
-	fmt.Println("    -> EBR name:", string(ebr.Ebr_part_name[:]))
+	output := ebr.ToString()
+	fmt.Print(output)
+}
+
+func (ebr *EBR) ToString() string {
+	return fmt.Sprintf("=====================================\n"+
+		"    -> EBR status: %s\n"+
+		"    -> EBR fit: %s\n"+
+		"    -> EBR start: %d\n"+
+		"    -> EBR size: %d\n"+
+		"    -> EBR next: %d\n"+
+		"    -> EBR name: %s\n",
+		string(ebr.Ebr_part_mount[:]),
+		string(ebr.Ebr_part_fit[:]),
+		ebr.Ebr_part_start,
+		ebr.Ebr_part_s,
+		ebr.Ebr_part_next,
+		string(ebr.Ebr_part_name[:]))
 }

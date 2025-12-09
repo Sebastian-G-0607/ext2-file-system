@@ -32,8 +32,11 @@ func Lexer(input string) (string, error) {
 			res, err := commands.ParseMountCommand(tokens[1:])
 			return res, err
 		case "mounted":
-			fmt.Println("Se reconoció el comando mounted")
-			return input, nil
+			res, err := commands.ParseMountedCommand()
+			return res, err
+		case "show":
+			res, err := commands.ParseShowCommand()
+			return res, err
 		case "mkfs":
 			fmt.Println("Se reconoció el comando mkfs")
 			return input, nil

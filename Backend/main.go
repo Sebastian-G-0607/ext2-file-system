@@ -2,6 +2,7 @@ package main
 
 import (
 	analyzer "Backend/analyzer"
+	global "Backend/global"
 	"encoding/json"
 	"fmt"
 	"log"
@@ -21,7 +22,7 @@ type goDiskResponse struct {
 
 func parseCommand(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Access-Control-Allow-Origin", "*")
-	w.Header().Set("Access-Control-Allow-Methods", "POST, OPTIONS")
+	w.Header().Set("Access-Control-	Allow-Methods", "POST, OPTIONS")
 	w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
 
 	if r.Method == http.MethodOptions {
@@ -67,6 +68,7 @@ func parseCommand(w http.ResponseWriter, r *http.Request) {
 }
 
 func main() {
+	global.GetAllMountedPartitionsFromFiles()
 	// definir ruta y asignar handler
 	http.HandleFunc("/parseCommand", parseCommand)
 

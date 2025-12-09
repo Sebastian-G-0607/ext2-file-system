@@ -2,6 +2,7 @@ package global
 
 import (
 	"Backend/structures"
+	utils "Backend/utils"
 	"errors"
 )
 
@@ -36,4 +37,34 @@ func GetMountedPartition(id string) (*structures.Partition, string, error) {
 	}
 
 	return partition, path, nil
+}
+
+// obtener todas las particiones montadas desde los archivos .mia de /disks
+func GetAllMountedPartitionsFromFiles() error {
+	// obtiene los paths de los discos
+	disks, err := utils.GetAllDisksInDirectory()
+	if err != nil {
+		return err
+	}
+
+	for _, diskPath := range disks {
+		// Crear una instancia de MBR
+		var mbr structures.MBR
+
+		// Deserializar la estructura MBR desde un archivo binario
+		err := mbr.ReadFromFile(diskPath)
+		if err != nil {
+			return err
+		}
+
+		// Recorrer las particiones del MBR y agregar las montadas al mapa
+		for i := 0; i < 4; i++ {
+			partition := mbr.Mbr_partitions[i]
+			if partition.Part_status[0] == '1' && partition.Part_id[0] != '0' {
+				id := string(partition.Part_id[:])
+				MountedPartitions[id] = diskPath
+			}
+		}
+	}
+	return nil
 }

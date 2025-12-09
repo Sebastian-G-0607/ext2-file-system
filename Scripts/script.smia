@@ -3,3 +3,6 @@ fdisk -size=4 -unit=M -diskName="VIDIC-A.mia" -type=P -fit=BF -name="Particion1"
 fdisk -size=6 -unit=M -diskName="VIDIC-A.mia" -type=P -fit=BF -name="Particion2"
 fdisk -size=4 -unit=M -diskName="VIDIC-A.mia" -type=E -fit=WF -name="Particion3"
 fdisk -size=1 -unit=M -diskName="VIDIC-A.mia" -type=P -fit=FF -name="Particion4"
+mount -diskName="VIDIC-A.mia" -name="Particion1"
+mounted
+show

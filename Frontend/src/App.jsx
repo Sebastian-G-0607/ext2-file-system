@@ -31,7 +31,7 @@ function App() {
   const editorRef = useRef(null);
   const monacoInstance = useRef(null);
   const leftPanelRef = useRef(null);
-  const [output, setOutput] = useState('>>\n');
+  const [output, setOutput] = useState('');
   const [terminalHeight, setTerminalHeight] = useState(35);
   const [isResizing, setIsResizing] = useState(false);
 
