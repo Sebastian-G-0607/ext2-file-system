@@ -24,6 +24,16 @@ func (p *Partition) CreatePartition(typeP string, fit string, start int, size in
 	copy(p.Part_name[:], name)
 }
 
+func (p *Partition) MountPartitionInMemory(correlative int, id string) error {
+	// Asignar correlativo a la partición
+	p.Part_correlative = int32(correlative) + 1
+
+	// Asignar ID a la partición
+	copy(p.Part_id[:], id)
+
+	return nil
+}
+
 func (p *Partition) Print() {
 	fmt.Println("=====================================")
 	fmt.Println("  -> Partition Name:", string(p.Part_name[:]))

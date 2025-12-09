@@ -242,7 +242,7 @@ func createExtendedPartition(fdisk *FdiskCommand, sizeBytes int) (string, error)
 	// mbr_disk.Print()
 	mbr_disk.PrintDetailed(fdisk.diskName)
 
-	return "fdisk -> primary partition created: " + fdisk.name + " in " + fdisk.diskName, nil
+	return "fdisk -> extended partition created: " + fdisk.name + " in " + fdisk.diskName, nil
 }
 
 func createEBR(fdisk *FdiskCommand, start int) error {
@@ -250,7 +250,7 @@ func createEBR(fdisk *FdiskCommand, start int) error {
 		Ebr_part_mount: [1]byte{'0'}, //status inactive
 		Ebr_part_fit:   [1]byte{fdisk.fit[0]},
 		Ebr_part_start: -1,
-		Ebr_part_s:     -1,
+		Ebr_part_s:     -1,			  // size of logical
 		Ebr_part_next:  -1,
 		Ebr_part_name:  [16]byte{'0'},
 	}

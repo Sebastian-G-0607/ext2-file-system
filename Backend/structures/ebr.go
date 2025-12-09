@@ -9,12 +9,12 @@ import (
 )
 
 type EBR struct {
-	Ebr_part_mount [1]byte
-	Ebr_part_fit   [1]byte
-	Ebr_part_start int32
-	Ebr_part_s     int32
-	Ebr_part_next  int32
-	Ebr_part_name  [16]byte
+	Ebr_part_mount [1]byte		// partition status -> '0' unmounted, '1' mounted
+	Ebr_part_fit   [1]byte		// partition fit -> BF | FF | WF
+	Ebr_part_start int32		// start byte of logical partition
+	Ebr_part_s     int32		// size of logical partition
+	Ebr_part_next  int32		// next EBR byte offset
+	Ebr_part_name  [16]byte		// partition name
 }
 
 func (ebr *EBR) WriteToFile(diskName string, start int) error {

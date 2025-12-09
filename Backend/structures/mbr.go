@@ -4,8 +4,10 @@ import (
 	utils "Backend/utils"
 	"bytes"
 	"encoding/binary"
+	"errors"
 	"fmt"
 	"os"
+	"strings"
 )
 
 type MBR struct {
@@ -112,6 +114,33 @@ func (mbr *MBR) HasExtendedPartition() bool {
 		}
 	}
 	return false
+}
+
+// obtener partición por nombre
+func (mbr *MBR) GetPartitionByName(name string) (*Partition, int) {
+	for i, partition := range mbr.Mbr_partitions {
+		name := strings.Trim(string(partition.Part_name[:]), "\x00 ")
+		inputName := strings.Trim(name, "\x00 ")
+		if strings.EqualFold(name, inputName) {
+			return &partition, i
+		}
+	}
+	return nil, -1
+}
+
+// obtener partición por ID
+func (mbr *MBR) GetPartitionByID(id string) (*Partition, error) {
+	for i := 0; i < len(mbr.Mbr_partitions); i++ {
+		// Convertir Part_name a string y eliminar los caracteres nulos
+		partitionID := strings.Trim(string(mbr.Mbr_partitions[i].Part_id[:]), "\x00 ")
+		// Convertir el id a string y eliminar los caracteres nulos
+		inputID := strings.Trim(id, "\x00 ")
+		// Si el nombre de la partición coincide, devolver la partición
+		if strings.EqualFold(partitionID, inputID) {
+			return &mbr.Mbr_partitions[i], nil
+		}
+	}
+	return nil, errors.New("partición no encontrada")
 }
 
 func (mbr *MBR) PrintDetailed(diskName string) {

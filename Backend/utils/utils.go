@@ -21,7 +21,6 @@ func ToBytes(s int, u string) (int, error) {
 }
 
 func MakeFileName() (string, string, error) {
-	// generar nombre único para el disco
 	wd, err := os.Getwd()
 	if err != nil {
 		return "", "", err
@@ -44,7 +43,7 @@ func GetPathOfDisk(diskName string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	
+
 	diskPath := wd + "/disks/" + diskName
 
 	return diskPath, nil
@@ -90,4 +89,24 @@ func IncChar() (string, error) {
 	}
 
 	return currentChar, nil
+}
+
+func GetLetterFromDisk(path string) (string, error) {
+	// Si viene una ruta completa, nos quedamos solo con el nombre del archivo
+	parts := strings.Split(path, "/")
+	filename := parts[len(parts)-1]
+
+	if !strings.HasPrefix(filename, prefixDiskName) || !strings.HasSuffix(filename, ".mia") {
+		return "", errors.New("invalid disk name format")
+	}
+
+	// Extraer la letra: VIDIC-A.mia -> A
+	letter := strings.TrimPrefix(filename, prefixDiskName)
+	letter = strings.TrimSuffix(letter, ".mia")
+
+	if len(letter) == 0 {
+		return "", errors.New("could not extract letter from disk name")
+	}
+
+	return letter, nil
 }
