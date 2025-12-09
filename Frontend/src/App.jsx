@@ -113,7 +113,7 @@ function App() {
     const code = monacoInstance.current?.getValue();
     if (!code) return;
 
-    setOutput((prev) => prev + '>> Executing commands...\n');
+    setOutput((prev) => prev + '\n>> Executing commands...\n');
     
     try {
       const response = await fetch('http://localhost:8080/parseCommand', {
@@ -151,6 +151,25 @@ function App() {
     monacoInstance.current?.setValue('');
   };
 
+  const colorizeOutput = (text) => {
+    // Escapar HTML para evitar inyección
+    const escaped = text
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+    
+    // Aplicar colores con expresiones regulares
+    return escaped
+      // Patrón: nombreComando -> texto
+      .replace(/^(\w+)\s*-&gt;\s*(.*)$/gm, '<span style="color: #cba6f7; font-weight: bold;">$1</span> <span style="color: #89b4fa;">-&gt;</span> <span style="color: #a6e3a1;">$2</span>')
+      // Errores (líneas que contienen "error" o "Error")
+      .replace(/(.*[Ee]rror.*)/g, '<span style="color: #f38ba8;">$1</span>')
+      // Éxito (líneas que contienen "success" o "successfully")
+      .replace(/(.*[Ss]uccessfully.*)/g, '<span style="color: #a6e3a1;">$1</span>')
+      // Prompt >>
+      .replace(/^(&gt;&gt;.*)/gm, '<span style="color: #6c7086;">$1</span>');
+  };
+
   return (
     <div className="app-container">
       <div className="toolbar">
@@ -186,7 +205,7 @@ function App() {
           <div className="terminal-wrapper" style={{ height: `${terminalHeight}%`, minHeight: '100px' }}>
             <div className="terminal-header">     Terminal Output</div>
             <div className="terminal-content">
-              <pre>{output}</pre>
+              <pre dangerouslySetInnerHTML={{ __html: colorizeOutput(output) }}></pre>
             </div>
           </div>
         </div>
