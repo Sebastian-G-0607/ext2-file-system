@@ -94,12 +94,12 @@ func (ebr *EBR) Print() {
 
 func (ebr *EBR) ToString() string {
 	return fmt.Sprintf("=====================================\n"+
-		"    -> EBR status: %s\n"+
-		"    -> EBR fit: %s\n"+
-		"    -> EBR start: %d\n"+
-		"    -> EBR size: %d\n"+
-		"    -> EBR next: %d\n"+
-		"    -> EBR name: %s\n",
+		"        -> EBR status: %s\n"+
+		"        -> EBR fit: %s\n"+
+		"        -> EBR start: %d\n"+
+		"        -> EBR size: %d\n"+
+		"        -> EBR next: %d\n"+
+		"        -> EBR name: %s\n",
 		string(ebr.Ebr_part_mount[:]),
 		string(ebr.Ebr_part_fit[:]),
 		ebr.Ebr_part_start,

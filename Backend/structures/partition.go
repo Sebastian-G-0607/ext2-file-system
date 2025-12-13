@@ -14,7 +14,7 @@ type Partition struct {
 }
 
 func (p *Partition) CreatePartition(typeP string, fit string, start int, size int, name string) {
-	p.Part_status = [1]byte{'1'}
+	p.Part_status = [1]byte{'0'}
 	p.Part_type = [1]byte{typeP[0]}
 	p.Part_fit = [1]byte{fit[0]}
 	p.Part_start = int32(start)
@@ -31,6 +31,8 @@ func (p *Partition) MountPartitionInMemory(correlative int, id string) error {
 	// Asignar ID a la partición
 	copy(p.Part_id[:], id)
 
+	p.Part_status = [1]byte{'1'}
+
 	return nil
 }
 
@@ -41,14 +43,14 @@ func (p *Partition) Print() {
 
 func (p *Partition) ToString() string {
 	return fmt.Sprintf("=====================================\n"+
-		"  -> Partition Name: %s\n"+
-		"  -> Status: %s\n"+
-		"  -> Type: %s\n"+
-		"  -> Fit: %s\n"+
-		"  -> Start: %d\n"+
-		"  -> Size: %d\n"+
-		"  -> Correlative: %d\n"+
-		"  -> ID: %s\n",
+		"    -> Partition Name: %s\n"+
+		"    -> Status: %s\n"+
+		"    -> Type: %s\n"+
+		"    -> Fit: %s\n"+
+		"    -> Start: %d\n"+
+		"    -> Size: %d\n"+
+		"    -> Correlative: %d\n"+
+		"    -> ID: %s\n",
 		string(p.Part_name[:]),
 		string(p.Part_status[:]),
 		string(p.Part_type[:]),

@@ -21,8 +21,6 @@ import (
 	mkdisk -size=200
 */
 
-var prefixDiskName = "VIDIC-"
-
 type MkdiskCommand struct {
 	size int
 	fit  string
@@ -183,7 +181,7 @@ func createMBR(mkdisk *MkdiskCommand, sizeInBytes int) error {
 		fmt.Println("Error:", err)
 	}
 
-	fmt.Println("MBR created successfully in " + mkdisk.name)
+	fmt.Println("\nMBR created successfully in " + mkdisk.name + "\n")
 	mbr.Print()
 
 	return nil

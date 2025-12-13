@@ -4,8 +4,6 @@ import (
 	commands "Backend/commands"
 	"errors"
 	"fmt"
-	"os"
-	"os/exec"
 	"strings"
 )
 
@@ -38,8 +36,8 @@ func Lexer(input string) (string, error) {
 			res, err := commands.ParseShowCommand()
 			return res, err
 		case "mkfs":
-			fmt.Println("Se reconoció el comando mkfs")
-			return input, nil
+			res, err := commands.ParseMkfsCommand(tokens[1:])
+			return res, err
 		case "cat":
 			fmt.Println("Se reconoció el comando cat")
 			return input, nil
@@ -64,17 +62,8 @@ func Lexer(input string) (string, error) {
 		case "rep":
 			fmt.Println("Se reconoció el comando rep")
 			return input, nil
-		case "clear":
-			// Crea un comando para limpiar la terminal
-			cmd := exec.Command("clear")
-			cmd.Stdout = os.Stdout
-			err := cmd.Run()
-			if err != nil {
-				return "", errors.New("error al limpiar la terminal")
-			}
-			return "", nil // Devuelve nil si el comando se ejecutó correctamente
 		default:
 			// Si el comando no es reconocido, devuelve un error
-			return "", fmt.Errorf("comando desconocido: %s", tokens[0])
+			return "", fmt.Errorf("unknown command: %s", tokens[0])
 	}
 }

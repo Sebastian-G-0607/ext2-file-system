@@ -184,7 +184,7 @@ func createPrimaryPartition(fdisk *FdiskCommand, sizeBytes int) (string, error) 
 		fmt.Println("Error:", err)
 	}
 
-	fmt.Println("new partition crated in " + fdisk.diskName)
+	fmt.Println("\nnew primary partition crated in " + fdisk.diskName + "\n")
 	// mbr_disk.Print()
 	mbr_disk.PrintDetailed(fdisk.diskName)
 
@@ -238,7 +238,7 @@ func createExtendedPartition(fdisk *FdiskCommand, sizeBytes int) (string, error)
 		fmt.Println("Error:", err)
 	}
 
-	fmt.Println("new partition crated in " + fdisk.diskName)
+	fmt.Println("\nnew extended partition crated in " + fdisk.diskName + "\n")
 	// mbr_disk.Print()
 	mbr_disk.PrintDetailed(fdisk.diskName)
 
@@ -261,7 +261,7 @@ func createEBR(fdisk *FdiskCommand, start int) error {
 		return err
 	}
 
-	fmt.Println("EBR successfully created in: " + fdisk.diskName)
+	fmt.Println("\nEBR successfully created in: " + fdisk.diskName + "\n")
 	ebr.Print()
 
 	ebr.ReadFromFile(fdisk.diskName, int32(start))
