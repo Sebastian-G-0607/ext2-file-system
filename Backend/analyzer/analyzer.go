@@ -45,8 +45,8 @@ func Lexer(input string) (string, error) {
 			res, err := commands.ParseLoginCommand(tokens[1:])
 			return res, err
 		case "logout":
-			fmt.Println("Se reconoció el comando logout")
-			return input, nil
+			res, err := commands.ParseLogoutCommand(tokens[1:])
+			return res, err
 		case "mkgrp":
 			fmt.Println("Se reconoció el comando mkgrp")
 			return input, nil

@@ -166,13 +166,13 @@ func (mbr *MBR) ToStringDetailed(diskName string) string {
 		} else {			
 			sb.WriteString(partition.ToString())
 			// obtener su superbloque si existe
-			if partition.Part_status[0] != byte('0') {
-				superBlock := &SuperBlock{}
-				err := superBlock.ReadFromFile(diskName, int64(partition.Part_start))
-				if err == nil {
-					sb.WriteString(superBlock.ToString())
-				}
-			}
+			// if partition.Part_status[0] != byte('0') {
+			// 	superBlock := &SuperBlock{}
+			// 	err := superBlock.ReadFromFile(diskName, int64(partition.Part_start))
+			// 	if err == nil {
+			// 		sb.WriteString(superBlock.ToString())
+			// 	}
+			// }
 		}
 	}
 	sb.WriteString("=====================================\n")
