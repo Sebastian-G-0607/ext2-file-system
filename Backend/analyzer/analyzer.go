@@ -39,8 +39,8 @@ func Lexer(input string) (string, error) {
 			res, err := commands.ParseMkfsCommand(tokens[1:])
 			return res, err
 		case "cat":
-			fmt.Println("Se reconoció el comando cat")
-			return input, nil
+			res, err := commands.ParseCatCommand(tokens[1:])
+			return res, err
 		case "login":
 			fmt.Println("Se reconoció el comando login")
 			return input, nil

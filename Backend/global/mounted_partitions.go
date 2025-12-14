@@ -10,6 +10,7 @@ import (
 const LastDigitsHex string = "5E"
 
 var (
+	// MountedPartitions[id] = path -> hash map
 	MountedPartitions map[string]string = make(map[string]string) // save path of partitions
 )
 
