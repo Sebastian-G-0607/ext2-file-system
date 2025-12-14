@@ -171,7 +171,7 @@ func (sb *SuperBlock) CreateUsersFile(path string) error {
 		I_ctime: float32(time.Now().Unix()),
 		I_mtime: float32(time.Now().Unix()),
 		I_block: [15]int32{sb.S_blocks_count, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1},
-		I_type:  [1]byte{'0'},
+		I_type:  [1]byte{'0'},	// tipo carpeta
 		I_perm:  [3]byte{'7', '7', '7'},
 	}
 
@@ -223,7 +223,7 @@ func (sb *SuperBlock) CreateUsersFile(path string) error {
 	usersText := "1,G,root\n1,U,root,root,123\n"
 
 	// deserializar el inodo raíz
-	err = rootInode.ReadFromFile(path, int64(sb.S_inode_start+0)) // 0 porque es el inodo raíz
+	err = rootInode.ReadFromFile(path, int64(sb.S_inode_start+0))
 	if err != nil {
 		return err
 	}
@@ -232,13 +232,13 @@ func (sb *SuperBlock) CreateUsersFile(path string) error {
 	rootInode.I_atime = float32(time.Now().Unix())
 
 	// serializar el inodo raíz
-	err = rootInode.WriteToFile(path, int64(sb.S_inode_start+0)) // 0 porque es el inodo raíz
+	err = rootInode.WriteToFile(path, int64(sb.S_inode_start+0))
 	if err != nil {
 		return err
 	}
 
 	// deserializar el bloque de carpeta raíz
-	err = rootBlock.ReadFromFile(path, int64(sb.S_block_start+0)) // 0 porque es el bloque de carpeta raíz
+	err = rootBlock.ReadFromFile(path, int64(sb.S_block_start+0))
 	if err != nil {
 		return err
 	}
@@ -247,7 +247,7 @@ func (sb *SuperBlock) CreateUsersFile(path string) error {
 	rootBlock.B_content[2] = Foldercontent{B_name: [12]byte{'u', 's', 'e', 'r', 's', '.', 't', 'x', 't'}, B_inodo: sb.S_inodes_count}
 
 	// serializar el bloque de carpeta raíz
-	err = rootBlock.WriteToFile(path, int64(sb.S_block_start+0)) // 0 porque es el bloque de carpeta raíz
+	err = rootBlock.WriteToFile(path, int64(sb.S_block_start+0))
 	if err != nil {
 		return err
 	}
@@ -261,7 +261,7 @@ func (sb *SuperBlock) CreateUsersFile(path string) error {
 		I_ctime: float32(time.Now().Unix()),
 		I_mtime: float32(time.Now().Unix()),
 		I_block: [15]int32{sb.S_blocks_count, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1},
-		I_type:  [1]byte{'1'},
+		I_type:  [1]byte{'1'},	// tipo archivo
 		I_perm:  [3]byte{'7', '7', '7'},
 	}
 

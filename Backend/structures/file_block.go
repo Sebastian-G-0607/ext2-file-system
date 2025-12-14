@@ -13,7 +13,7 @@ type Fileblock struct {
 }
 
 func (fb *Fileblock) Print() {
-	fmt.Printf("%s", fb.B_content)
+	fmt.Printf("%s", fb.B_content[:])
 }
 
 func (fb *Fileblock) ReadFromFile(path string, offset int64) error {

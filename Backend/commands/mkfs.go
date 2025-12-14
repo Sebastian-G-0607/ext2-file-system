@@ -3,6 +3,7 @@ package commands
 import (
 	global "Backend/global"
 	structures "Backend/structures"
+	"Backend/utils"
 	"encoding/binary"
 	"errors"
 	"fmt"
@@ -93,13 +94,18 @@ func formatDisk(mkfs *MkfsCommand) error {
 		return err
 	}
 
+	path, err := utils.GetPathOfDisk(partitionPath)
+	if err != nil {
+		return err
+	}
+	
 	// crear archivo de usuarios
-	err = superBlock.CreateUsersFile(partitionPath)
+	err = superBlock.CreateUsersFile(path)
 	if err != nil {
 		return err
 	}
 
-	err = superBlock.WriteToFile(partitionPath, int64(mountedPartition.Part_start))
+	err = superBlock.WriteToFile(path, int64(mountedPartition.Part_start))
 	if err != nil {
 		return err
 	}
