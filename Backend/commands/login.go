@@ -75,7 +75,6 @@ func ParseLoginCommand(parts []string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	fmt.Println(loggedinUser)
 
 	return "login -> user " + loggedinUser + " successfully logged in", nil
 }
@@ -112,25 +111,23 @@ func try_loginUser(login *LoginCommand) (string, error) {
 
 	fmt.Println("\nlogin: partition found")
 	partition.Print()
-
-	// leer el superbloque
-	superBlock := &structures.SuperBlock{}
-	err = superBlock.ReadFromFile(diskName, int64(partition.Part_start))
-	if err != nil {
-		return "", err
-	}
-
-	superBlock.Print()
-
 	// ruta absoluta del disco
 	diskPath, err := utils.GetPathOfDisk(diskName)
 	if err != nil {
 		return "", err
 	}
 
+	// leer el superbloque
+	superBlock := &structures.SuperBlock{}
+	err = superBlock.ReadFromFile(diskPath, int64(partition.Part_start))
+	if err != nil {
+		return "", err
+	}
+
+	superBlock.Print()
+
 	// leer el bloque de usuarios (bloque 2)
 	contentBlock := &structures.Fileblock{}
-	fmt.Println(int64(superBlock.S_block_start + superBlock.S_block_s))
 	err = contentBlock.ReadFromFile(diskPath, int64(superBlock.S_block_start+superBlock.S_block_s)) // 2 es el bloque de usuarios
 
 	if err != nil {

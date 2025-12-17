@@ -28,7 +28,7 @@ func ParseMkfsCommand(tokens []string) (string, error) {
 	if len(matches) != len(tokens) {
 		for _, token := range tokens {
 			if !re.MatchString(token) {
-				return "", fmt.Errorf("parámetro inválido: %s", token)
+				return "", fmt.Errorf("unrecognized parameter: %s", token)
 			}
 		}
 	}
@@ -36,7 +36,7 @@ func ParseMkfsCommand(tokens []string) (string, error) {
 	for _, match := range matches {
 		kv := strings.SplitN(match, "=", 2)
 		if len(kv) != 2 {
-			return "", fmt.Errorf("formato de parámetro inválido: %s", match)
+			return "", fmt.Errorf(": %s", match)
 		}
 		key, value := strings.ToLower(kv[0]), kv[1]
 

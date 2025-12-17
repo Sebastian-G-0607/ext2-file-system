@@ -1,7 +1,6 @@
 package structures
 
 import (
-	utils "Backend/utils"
 	"bytes"
 	"encoding/binary"
 	"errors"
@@ -45,9 +44,12 @@ func (mbr *MBR) WriteToFile(diskName string) error {
 
 func (mbr *MBR) ReadFromFile(diskPath string) error {
 	// obtener la ruta del disco
-	path, nil := utils.GetPathOfDisk(diskPath)
+	wd, err := os.Getwd()
+	if err != nil {
+		return err
+	}
 
-	// leer el archivo binario
+	var path string = wd + "/disks/" + diskPath
 	file, err := os.Open(path)
 	if err != nil {
 		return err

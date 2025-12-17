@@ -53,7 +53,7 @@ func (sb *SuperBlock) WriteToFile(path string, offset int64) error {
 	return nil
 }
 
-// leer superbloque desde el archivo binario
+// leer superbloque desde el archivo binario (debe marcar inicio de la partición)
 func (sb *SuperBlock) ReadFromFile(path string, offset int64) error {
 	file, err := os.Open(path)
 	if err != nil {

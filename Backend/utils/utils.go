@@ -1,7 +1,10 @@
 package utils
 
 import (
+	structures "Backend/structures"
+	"bytes"
 	"errors"
+	"fmt"
 	"os"
 	"strings"
 )
@@ -136,4 +139,106 @@ func GetAllDisksInDirectory() ([]string, error) {
 	}
 
 	return diskNames, nil
+}
+
+func GetInodeByPath(diskName string, filePath string, idPartition string) (int, error) {
+	diskFilePath, err := GetPathOfDisk(diskName)
+	if err != nil {
+		return -1, err
+	}
+
+	// obtiene el mbr
+	var mbr structures.MBR
+	err = mbr.ReadFromFile(diskName)
+	if err != nil {
+		return -1, err
+	}
+
+	partition, err := mbr.GetPartitionByID(idPartition)
+	if err != nil {
+		return -1, err
+	}
+
+	// obtener el superbloque
+	var superblock structures.SuperBlock
+	err = superblock.ReadFromFile(diskFilePath, int64(partition.Part_start))
+	if err != nil {
+		return -1, err
+	}
+
+	// la ruta debe ser absoluta (empezar con '/')
+	if !strings.HasPrefix(filePath, "/") {
+		return -1, errors.New("path must start with '/'")
+	}
+
+	// divide la ruta en partes (sin elementos vacíos)
+	parts := strings.FieldsFunc(filePath, func(r rune) bool { return r == '/' })
+	if len(parts) == 0 {
+		return -1, errors.New("invalid path")
+	}
+	// busca recursivamente mandando la lista de partes
+	inodeIndex, inode, err := GetInodePointer(diskFilePath, superblock, parts, int64(superblock.S_inode_start), 0)
+	if err != nil {
+		return -1, err
+	}
+	inode.Print()
+
+	if inodeIndex == -1 {
+		return -1, errors.New("inode not found for the given path")
+	}
+
+	return inodeIndex, nil
+}
+
+func GetInodePointer(diskFilePath string, sb structures.SuperBlock, parts []string, offset int64, indexInode int) (int, structures.Inode, error) {
+	// obtener el inodo en el offset dado
+	var inode structures.Inode
+	err := inode.ReadFromFile(diskFilePath, offset)
+	
+	// caso base: si el inodo es de tipo archivo y parts solo tiene un elemento, retornar el índice del inodo
+	if len(parts) == 0 {
+		return indexInode, inode, nil
+	}
+
+	if err != nil {
+		fmt.Println("error reading inode:", err)
+		return -1, structures.Inode{}, err
+	}
+
+	// para cada bloque del inodo, busco recursivamente
+	for i, block := range inode.I_block {
+		// bloques indirectos no manejados
+		if i == 12 || i == 13 || i == 14 {
+			return -1, structures.Inode{}, nil
+		}
+
+		if block == -1 {
+			continue
+		}
+
+		if len(parts) >= 1 && inode.I_type[0] == '1' {
+			// si es un archivo y quedan partes por buscar, no se puede continuar
+			return -1, structures.Inode{}, nil
+		}
+
+		// obtener el bloque
+		var folderBlock structures.Folderblock
+
+		err := folderBlock.ReadFromFile(diskFilePath, int64(sb.S_block_start+sb.S_block_s*block))
+		if err != nil {
+			fmt.Println("error reading folder block:", err)
+			return -1, structures.Inode{}, err
+		}
+
+		// recorrer solo los punteros de índice 2 y 3 (si existen)
+		for i := 2; i <= 3 && i < len(folderBlock.B_content); i++ {
+			folderPointer := folderBlock.B_content[i]
+			if string(bytes.TrimRight(folderPointer.B_name[:], "\x00")) == parts[0] {
+				// si coinciden, llamada recursiva con la siguiente parte
+				return GetInodePointer(diskFilePath, sb, parts[1:], int64(sb.S_inode_start+sb.S_inode_s*folderPointer.B_inodo), int(folderPointer.B_inodo))
+			}
+		}
+	}
+	// si no se encontró, retornar -1
+	return -1, structures.Inode{}, nil
 }

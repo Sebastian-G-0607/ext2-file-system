@@ -1,7 +1,6 @@
 package structures
 
 import (
-	utils "Backend/utils"
 	"bytes"
 	"encoding/binary"
 	"fmt"
@@ -51,9 +50,12 @@ func (ebr *EBR) WriteToFile(diskName string, start int) error {
 
 func (ebr *EBR) ReadFromFile(diskName string, start int32) error {
 	// obtener la ruta del disco
-	path, nil := utils.GetPathOfDisk(diskName)
+	wd, err := os.Getwd()
+	if err != nil {
+		return err
+	}
 
-	// leer el archivo binario
+	var path string = wd + "/disks/" + diskName
 	file, err := os.Open(path)
 	if err != nil {
 		return fmt.Errorf("error opening disk file: %v", err)

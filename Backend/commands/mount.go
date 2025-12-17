@@ -65,7 +65,7 @@ func ParseMountCommand(parts []string) (string, error) {
 		return "", err
 	}
 
-	return "mount -> partition created with id:" + mounted, nil
+	return "mount -> partition mounted with id:" + mounted, nil
 }
 
 func MountPartition(mount *MountCommand) (string, error) {
