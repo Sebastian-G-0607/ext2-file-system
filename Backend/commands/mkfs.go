@@ -88,13 +88,13 @@ func formatDisk(mkfs *MkfsCommand) error {
 	// crear nuevo superbloque
 	superBlock := createSuperBlock(mountedPartition, n)
 
-	// crear bitmaps
-	err = superBlock.CreateBitMaps(partitionPath)
+	path, err := utils.GetPathOfDisk(partitionPath)
 	if err != nil {
 		return err
 	}
-
-	path, err := utils.GetPathOfDisk(partitionPath)
+	
+	// crear bitmaps
+	err = superBlock.CreateBitMaps(path)
 	if err != nil {
 		return err
 	}

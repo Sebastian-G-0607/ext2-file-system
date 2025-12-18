@@ -9,15 +9,15 @@ import (
 )
 
 type Inode struct {
-	I_uid   int32
-	I_gid   int32
-	I_s     int32
-	I_atime float32
-	I_ctime float32
-	I_mtime float32
-	I_block [15]int32
-	I_type  [1]byte
-	I_perm  [3]byte
+	I_uid   int32		// user id
+	I_gid   int32		// group id
+	I_s     int32		// size in bytes
+	I_atime float32		// last access time
+	I_ctime float32		// creation time
+	I_mtime float32		// last modification time
+	I_block [15]int32	// pointers to blocks
+	I_type  [1]byte		// '0' carpeta, '1' archivo
+	I_perm  [3]byte		// permisos rwx
 }
 
 // escribir en archivo con offset
@@ -71,6 +71,15 @@ func (inode *Inode) WriteToFile(path string, offset int64) error {
 	}
 
 	return nil
+}
+
+func (inode *Inode) LastUsedBlock() (int, int, error) {
+	for i := 0; i <= 12; i++ {
+		if inode.I_block[i] == -1 {
+			return int(inode.I_block[i-1]), i - 1, nil
+		}
+	}
+	return -1, -1, fmt.Errorf("no free blocks available")
 }
 
 func (inode *Inode) Print() {
