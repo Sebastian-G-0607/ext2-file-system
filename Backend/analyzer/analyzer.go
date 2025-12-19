@@ -51,8 +51,8 @@ func Lexer(input string) (string, error) {
 			res, err := commands.ParseMkgrpCommand(tokens[1:])
 			return res, err
 		case "mkusr":
-			fmt.Println("Se reconoció el comando mkusr")
-			return input, nil
+			res, err := commands.ParseMkusrCommand(tokens[1:])
+			return res, err
 		case "mkfile":
 			fmt.Println("Se reconoció el comando mkfile")
 			return input, nil

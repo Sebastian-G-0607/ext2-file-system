@@ -59,14 +59,16 @@ func ParseMkgrpCommand(tokens []string) (string, error) {
 		return "", errors.New("name parameter is required")
 	}
 
+	if len(commandParams.name) > 10 {
+		return "", errors.New("group name exceeds maximum length of 10 characters")
+	}
+
 	res, err := try_MkgrpCommand(commandParams)
 	if err != nil {
 		return "", err
 	}
 
-	fmt.Println("Content of users.txt file:", res)
-
-	return res, nil
+	return "mkgrp -> group " + res + " created successfully", nil
 }
 
 func try_MkgrpCommand(commandParams *MkgrpCommand) (string, error) {
@@ -126,7 +128,7 @@ func try_MkgrpCommand(commandParams *MkgrpCommand) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	fmt.Println("IMPRIMIENDO NUEVO USERS.TXT")
+
 	fmt.Println(newC)
 
 	return contentFile, nil
@@ -292,5 +294,5 @@ func AddGroupToUsersFile(contentFile string, groupName string, diskPath string, 
 	}
 
 	// devolver el resto de la línea que quedó sin escribir
-	return "", nil
+	return groupName, nil
 }
