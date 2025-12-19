@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"regexp"
+	"strconv"
 	"strings"
 )
 
@@ -152,9 +153,19 @@ func try_loginUser(login *LoginCommand) (string, error) {
 		return "", errors.New("invalid username or password")
 	}
 
-	global.CurrentUser.Uid = uid
+	uidInt, err := strconv.Atoi(uid)
+	if err != nil {
+		return "", err
+	}
+
+	gidInt, err := strconv.Atoi(gid)
+	if err != nil {
+		return "", err
+	}
+
+	global.CurrentUser.Uid = int32(uidInt)
 	global.CurrentUser.Username = username
-	global.CurrentUser.Gid = gid
+	global.CurrentUser.Gid = int32(gidInt)
 	global.CurrentUser.GroupName = groupName
 	global.CurrentUser.PartitionId = login.id
 	global.CurrentUser.DiskName = diskName

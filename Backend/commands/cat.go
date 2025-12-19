@@ -1,6 +1,10 @@
 package commands
 
 import (
+	global "Backend/global"
+	structures "Backend/structures"
+	utils "Backend/utils"
+	"errors"
 	"fmt"
 	"regexp"
 	"strconv"
@@ -65,5 +69,86 @@ func ParseCatCommand(parts []string) (string, error) {
 		commandParams.files = append(commandParams.files, value)
 	}
 
-	return "command cat", nil
+	if len(commandParams.files) == 0 {
+		return "", errors.New("at least one -fileN parameter is required")
+	}
+
+	res, err := try_CatCommand(commandParams)
+	if err != nil {
+		return "", err
+	}
+
+	return res, nil
+}
+
+func try_CatCommand(commandParams *CatCommand) (string, error) {
+	// validar que haya un usuario logueado
+	if !global.IsUserLoggedIn() {
+		return "", errors.New("no user is currently logged in")
+	}
+
+	// si no hay archivos, retornar error
+	if len(commandParams.files) == 0 {
+		return "", fmt.Errorf("no files specified for cat command")
+	}
+
+	var result strings.Builder
+	
+	// para cada archivo, buscar inodo y leer contenido
+	for _, filePath := range commandParams.files {
+		// se obtiene el inodo según el path
+		inodeIndex, inode, err := utils.GetInodeByPath(global.CurrentUser.DiskName, filePath, global.CurrentUser.PartitionId)
+		if err != nil {
+			result.WriteString(fmt.Sprintf("error reading file '%s': %v\n", filePath, err))
+			continue
+		}
+
+		// validar permisos del inodo
+
+		// primero, validar si el usuario es el dueño del archivo
+		if inode.I_uid != global.CurrentUser.Uid {
+			// si no es el dueño, validar si pertenece al mismo grupo
+			if inode.I_gid != global.CurrentUser.Gid {
+				if inode.I_perm[1] < '4' {
+					return "", fmt.Errorf("permission denied to read file '%s'", filePath)
+				}
+			}
+			// validar el permiso de otros
+			if inode.I_perm[2] < '4' {
+				return "", fmt.Errorf("permission denied to read file '%s'", filePath)
+			}			
+		}
+
+		if inode.I_perm[0] < '4' {
+			return "", fmt.Errorf("permission denied to read file '%s'", filePath)
+		}
+
+		// ruta absoluta del disco
+		diskPath, err := utils.GetPathOfDisk(global.CurrentUser.DiskName)
+		if err != nil {
+			return "", err
+		}
+
+		// obtener la estructura partición montada
+		partition, _, err := global.GetMountedPartition(global.CurrentUser.PartitionId)
+		if err != nil {
+			return "", err
+		}
+
+		// obtener el superbloque de la partición
+		var sb structures.SuperBlock
+		err = sb.ReadFromFile(diskPath, int64(partition.Part_start))
+		if err != nil {
+			return "", err
+		}
+		// leer el contenido del archivo users.txt, recorriendo los bloques del inodo
+		contentFile, err := utils.ReadContentOfInode(diskPath, sb, inode, inodeIndex)
+		if err != nil {
+			return "", err
+		}
+
+		result.WriteString(fmt.Sprintln(contentFile))
+	}
+
+	return result.String(), nil
 }

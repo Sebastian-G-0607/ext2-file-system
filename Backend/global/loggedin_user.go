@@ -3,12 +3,16 @@ package global
 import "fmt"
 
 type LoggedInUser struct {
-	Uid			string
+	Uid			int32
 	Username 	string
-	Gid 		string
+	Gid 		int32
 	GroupName 	string
 	PartitionId string
 	DiskName 	string
+}
+
+func IsUserLoggedIn () bool {
+	return CurrentUser.Username != ""
 }
 
 func (lu *LoggedInUser) Print() {

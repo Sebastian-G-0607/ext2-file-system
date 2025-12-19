@@ -178,24 +178,24 @@ func GetInodeByPath(diskName string, filePath string, idPartition string) (int, 
 		return -1, structures.Inode{}, errors.New("invalid path")
 	}
 	// busca recursivamente mandando la lista de partes
-	inodeIndex, inode, err := GetInodePointer(diskFilePath, superblock, parts, int64(superblock.S_inode_start), 0)
+	inodeIndex, inode, err := GetInodeStructure(diskFilePath, superblock, parts, int64(superblock.S_inode_start), 0)
 	if err != nil {
 		return -1, structures.Inode{}, err
 	}
 	inode.Print()
 
 	if inodeIndex == -1 {
-		return -1, structures.Inode{}, errors.New("inode not found for the given path")
+		return -1, structures.Inode{}, errors.New("no such file or directory")
 	}
 
 	return inodeIndex, inode, nil
 }
 
-func GetInodePointer(diskFilePath string, sb structures.SuperBlock, parts []string, offset int64, indexInode int) (int, structures.Inode, error) {
+func GetInodeStructure(diskFilePath string, sb structures.SuperBlock, parts []string, offset int64, indexInode int) (int, structures.Inode, error) {
 	// obtener el inodo en el offset dado
 	var inode structures.Inode
 	err := inode.ReadFromFile(diskFilePath, offset)
-	
+
 	// caso base: si el inodo es de tipo archivo y parts solo tiene un elemento, retornar el índice del inodo
 	if len(parts) == 0 {
 		return indexInode, inode, nil
@@ -236,7 +236,7 @@ func GetInodePointer(diskFilePath string, sb structures.SuperBlock, parts []stri
 			folderPointer := folderBlock.B_content[i]
 			if string(bytes.TrimRight(folderPointer.B_name[:], "\x00")) == parts[0] {
 				// si coinciden, llamada recursiva con la siguiente parte
-				return GetInodePointer(diskFilePath, sb, parts[1:], int64(sb.S_inode_start+sb.S_inode_s*folderPointer.B_inodo), int(folderPointer.B_inodo))
+				return GetInodeStructure(diskFilePath, sb, parts[1:], int64(sb.S_inode_start+sb.S_inode_s*folderPointer.B_inodo), int(folderPointer.B_inodo))
 			}
 		}
 	}

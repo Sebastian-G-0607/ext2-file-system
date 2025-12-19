@@ -97,7 +97,7 @@ func ParseMkusrCommand(tokens []string) (string, error) {
 
 func try_MkusrCommand(commandParams *MkusrCommand) (string, error) {
 	// verificar que el usuario logueado sea el root
-	if global.CurrentUser.Username != "root" && global.CurrentUser.Uid != "1" {
+	if global.CurrentUser.Username != "root" && global.CurrentUser.Uid != 1 {
 		return "", errors.New("only the root user can create users")
 	}
 
