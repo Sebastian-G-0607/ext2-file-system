@@ -87,9 +87,102 @@ func ParseMkfileCommand(parts []string) (string, error) {
 
 func try_MkfileCommand(mkfile *mkfileCommand) (string, error) {
 	if mkfile.r {
-		// si -r está activado, crear directorios padres según sea necesario
-		// parentDirectories, destFileectory, err := utils.GetParentAndDestination(mkfile.path)
-		return "", errors.New("option -r not yet implemented")
+		// verificar si el directorio padre existe
+		parent, _, err := utils.GetParentPathAndDestination(mkfile.path)
+		if err != nil {
+			return "", err
+		}
+
+		inodeIndex, _, err := utils.GetInodeByPath(global.CurrentUser.DiskName, parent, global.CurrentUser.PartitionId)
+		if err != nil {
+			return "", err
+		}
+
+		// si no existe el directorio padre, crear los padres necesarios
+		if inodeIndex == -1 {
+			// dividir la ruta en partes
+			parentFolders, _, err := utils.GetParentAndDestination(mkfile.path)
+			if err != nil {
+				return "", err
+			}
+
+			// ruta absoluta del disco
+			diskPath, err := utils.GetPathOfDisk(global.CurrentUser.DiskName)
+			if err != nil {
+				return "", err
+			}
+
+			// obtener la estructura partición montada
+			partition, _, err := global.GetMountedPartition(global.CurrentUser.PartitionId)
+			if err != nil {
+				return "", err
+			}
+
+			var sb structures.SuperBlock
+			err = sb.ReadFromFile(diskPath, int64(partition.Part_start))
+			if err != nil {
+				return "", err
+			}
+
+			_, err = CreateParentDirectories(parentFolders, "", &sb, diskPath, partition)
+			
+			if err != nil {
+				return "", err
+			}
+
+			// generar contenido de archivo simulado
+			content := fillContent(mkfile.size)
+
+			// dividir el contenido en bloques de 64 bytes
+			chuncks := utils.GetContentChunks(content)
+
+			// Crear el directorio
+			newFile, err := createFile(mkfile.path, &sb, diskPath, partition, chuncks)
+			if err != nil {
+				return "", err
+			}
+
+			return newFile, nil
+		}
+		// ruta absoluta del disco
+		diskPath, err := utils.GetPathOfDisk(global.CurrentUser.DiskName)
+		if err != nil {
+			return "", err
+		}
+
+		// obtener la estructura partición montada
+		partition, _, err := global.GetMountedPartition(global.CurrentUser.PartitionId)
+		if err != nil {
+			return "", err
+		}
+
+		// obtener el superbloque de la partición
+		var sb structures.SuperBlock
+		err = sb.ReadFromFile(diskPath, int64(partition.Part_start))
+		if err != nil {
+			return "", err
+		}
+
+		inodeIndex, _, err = utils.GetInodeByPath(global.CurrentUser.DiskName, mkfile.path, global.CurrentUser.PartitionId)
+		if err != nil {
+			return "", err
+		}
+		if inodeIndex != -1 {
+			return "", errors.New("file already exists: " + mkfile.path)
+		}
+
+		// generar contenido de archivo simulado
+		content := fillContent(mkfile.size)
+
+		// dividir el contenido en bloques de 64 bytes
+		chuncks := utils.GetContentChunks(content)
+
+		// Crear el directorio
+		newFile, err := createFile(mkfile.path, &sb, diskPath, partition, chuncks)
+		if err != nil {
+			return "", err
+		}
+		return newFile, nil
 	} else {
 		// ruta absoluta del disco
 		diskPath, err := utils.GetPathOfDisk(global.CurrentUser.DiskName)

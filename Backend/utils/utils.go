@@ -6,7 +6,6 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"path/filepath"
 	"strings"
 	"time"
 )
@@ -308,23 +307,6 @@ func ReadContentOfInode(diskFilePath string, sb structures.SuperBlock, inode str
 	return content.String(), nil
 }
 
-func GetParentDirectories(path string) ([]string, string) {
-	path = filepath.Clean(path)
-
-	components := strings.Split(path, string(filepath.Separator))
-
-	var parentDirs []string
-
-	for i := 1; i < len(components)-1; i++ {
-		parentDirs = append(parentDirs, components[i])
-	}
-
-	destDir := components[len(components)-1]
-
-	return parentDirs, destDir
-}
-
-
 func GetParentAndDestination(path string) ([]string, string, error) {
 	// la ruta debe ser absoluta (empezar con '/')
 	if !strings.HasPrefix(path, "/") {
@@ -386,4 +368,11 @@ func GetContentChunks(s string) []string {
 		blocks = append(blocks, s[i:end])
 	}
 	return blocks
+}
+
+func FormatDirectoryPath(dirs []string) string {
+	if len(dirs) == 0 {
+		return "/"
+	}
+	return "/" + strings.Join(dirs, "/")
 }

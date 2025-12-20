@@ -19,7 +19,7 @@ fdisk -size=3 -unit=M -diskName="VIDIC-B.mia" -type=P -fit=BF -name="Montada1"
 fdisk -size=1 -unit=M -diskName="VIDIC-B.mia" -type=P -fit=BF -name="Montada2"
 fdisk -size=2 -unit=M -diskName="VIDIC-B.mia" -type=E -fit=WF -name="Montada3"
 fdisk -size=2 -unit=M -diskName="VIDIC-B.mia" -type=P -fit=FF -name="Montada4"
-fdisk -size=1 -unit=M -diskName="VIDIC-A.mia" -type=L -fit=FF -name="LogicaM1"
+fdisk -size=125 -unit=K -diskName="VIDIC-A.mia" -type=L -fit=FF -name="LogicaM1"
 fdisk -size=50 -unit=K -diskName="VIDIC-B.mia" -type=L -fit=FF -name="LogicaM2"
 fdisk -size=60 -unit=K -diskName="VIDIC-B.mia" -type=L -fit=WF -name="LogicaM3"
 fdisk -size=150 -unit=K -diskName="VIDIC-B.mia" -type=L -fit=FF -name="LogicaM4"
@@ -104,6 +104,10 @@ mkdir -path="/media"
 mkdir -path="/root"
 mkdir -path="/sys"
 mkdir -path="/var"
+mkdir -p -path="/recursive/path/files/test"
+mkdir -p -path="/recursive/path/files/test/new"
+mkdir -p -path="/var/logs/etc"
+
 
 mkfile -path="/home/a.txt" -size=700
 mkfile -path="/home/b.log" -size=15
@@ -140,9 +144,17 @@ mkfile -path="/config/e.xml" -size=30
 mkfile -path="/config/f1.txt" -size=12
 mkfile -path="/config/f2.txt" -size=14
 
+# CREAR CON -r EN UN DIRECTORIO QUE YA EXISTE
+mkfile -r -path="/recursive/path/files/test/test.txt" -size=60
+mkfile -r -path="/home/user/txt/new/hi.txt" -size=200
+
+# CREAR CON -r EN UN DIRECTORIO INEXISTENTE
+mkfile -r -path="/new/recursive/path/files/test/rec.txt" -size=130
+
+# VISUALIZAR CONTENIDO DE ARCHIVOS
 cat -file1="/home/user/xlsx/hora.xlsx" -file2="/home/user/a.txt" -file3="/config/f1.txt" 
 
-
+# REPORTES
 rep -id="5E1A" -name="mbr" -namereport="mbr_reportA1"
 rep -id="5E1A" -name="disk" -namereport="disk_reportA1"
 rep -id="5E1A" -name="inode" -namereport="inode_reportA1"

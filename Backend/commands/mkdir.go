@@ -79,29 +79,115 @@ func ParseMkdirCommand(parts []string) (string, error) {
 
 func try_MkdirCommand(mkdir *mkdirCommand) (string, error) {
 	if mkdir.p {
-		// si -p está activado, crear directorios padres según sea necesario
-		// parentDirectories, destDirectory, err := utils.GetParentAndDestination(mkdir.path)
-		return "", errors.New("option -p not yet implemented")
-	} else {
-		// ruta absoluta del disco
-		diskPath, err := utils.GetPathOfDisk(global.CurrentUser.DiskName)
+		// verificar si el directorio ya existe
+		inodeIndex, _, err := utils.GetInodeByPath(global.CurrentUser.DiskName, mkdir.path, global.CurrentUser.PartitionId)
 		if err != nil {
 			return "", err
 		}
 
+		if inodeIndex != -1 {
+			return "", errors.New("directory already exists: " + mkdir.path)
+		}
+
+		// verificar si el directorio padre existe
+		parent, _, err := utils.GetParentPathAndDestination(mkdir.path)
+		if err != nil {
+			return "", err
+		}
+
+		inodeIndex, _, err = utils.GetInodeByPath(global.CurrentUser.DiskName, parent, global.CurrentUser.PartitionId)
+		if err != nil {
+			return "", err
+		}
+
+		// si no existe el directorio padre, crear los padres necesarios
+		if inodeIndex == -1 {
+			// dividir la ruta en partes
+			parentFolders, dest, err := utils.GetParentAndDestination(mkdir.path)
+			if err != nil {
+				return "", err
+			}
+
+			// ruta absoluta del disco
+			diskPath, err := utils.GetPathOfDisk(global.CurrentUser.DiskName)
+			if err != nil {
+				return "", err
+			}
+
+			// obtener la estructura partición montada
+			partition, _, err := global.GetMountedPartition(global.CurrentUser.PartitionId)
+			if err != nil {
+				return "", err
+			}
+
+			var sb structures.SuperBlock
+			err = sb.ReadFromFile(diskPath, int64(partition.Part_start))
+			if err != nil {
+				return "", err
+			}
+
+			newDir, err := CreateParentDirectories(parentFolders, dest, &sb, diskPath, partition)
+			
+			if err != nil {
+				return "", err
+			}
+			return newDir, nil
+		}
+
+		// si existe el padre, solo se crea normalmente
+		diskPath, err := utils.GetPathOfDisk(global.CurrentUser.DiskName)
+		if err != nil {
+			return "", err
+		}
+	
 		// obtener la estructura partición montada
 		partition, _, err := global.GetMountedPartition(global.CurrentUser.PartitionId)
 		if err != nil {
 			return "", err
 		}
-
+	
 		// obtener el superbloque de la partición
 		var sb structures.SuperBlock
 		err = sb.ReadFromFile(diskPath, int64(partition.Part_start))
 		if err != nil {
 			return "", err
 		}
+	
+		inodeIndex, _, err = utils.GetInodeByPath(global.CurrentUser.DiskName, mkdir.path, global.CurrentUser.PartitionId)
+		if err != nil {
+			return "", err
+		}
+		if inodeIndex != -1 {
+			return "", errors.New("directory already exists: " + mkdir.path)
+		}
+	
+		// Crear el directorio
+		newDir, err := createDirectory(mkdir.path, &sb, diskPath, partition)
+		if err != nil {
+			return "", err
+		}
+		return newDir, nil
 
+	} else {
+		// ruta absoluta del disco
+		diskPath, err := utils.GetPathOfDisk(global.CurrentUser.DiskName)
+		if err != nil {
+			return "", err
+		}
+	
+		// obtener la estructura partición montada
+		partition, _, err := global.GetMountedPartition(global.CurrentUser.PartitionId)
+		if err != nil {
+			return "", err
+		}
+	
+		// obtener el superbloque de la partición
+		var sb structures.SuperBlock
+		err = sb.ReadFromFile(diskPath, int64(partition.Part_start))
+		if err != nil {
+			return "", err
+		}
+	
 		inodeIndex, _, err := utils.GetInodeByPath(global.CurrentUser.DiskName, mkdir.path, global.CurrentUser.PartitionId)
 		if err != nil {
 			return "", err
@@ -109,7 +195,7 @@ func try_MkdirCommand(mkdir *mkdirCommand) (string, error) {
 		if inodeIndex != -1 {
 			return "", errors.New("directory already exists: " + mkdir.path)
 		}
-
+	
 		// Crear el directorio
 		newDir, err := createDirectory(mkdir.path, &sb, diskPath, partition)
 		if err != nil {
@@ -348,4 +434,45 @@ func createDirectory(dirPath string, sb *structures.SuperBlock, partitionPath st
 		}
 	}
 	return "", errors.New("no enough space to create new directory")
+}
+
+func CreateParentDirectories(parents []string, dest string, sb *structures.SuperBlock, partitionPath string, mountedPartition *structures.Partition) (string, error) {
+	var existingParents int
+
+	for i := range parents {
+		// formatear la ruta con ese nombre
+		currentPath := utils.FormatDirectoryPath(parents[:i+1])
+
+		// verificar si el directorio ya existe
+		inodeIndex, _, err := utils.GetInodeByPath(global.CurrentUser.DiskName, currentPath, global.CurrentUser.PartitionId)
+		if err != nil {
+			return "", err
+		}
+		if inodeIndex != -1 {
+			existingParents = i + 1
+		}
+	}
+
+	existingPath := utils.FormatDirectoryPath(parents[:existingParents])
+	pendingParents := parents[existingParents:]
+	if dest != "" {
+		pendingParents = append(pendingParents, dest)
+	}
+
+	if existingPath == "/" {
+		existingPath = ""
+	}
+
+	for _, folderName := range pendingParents {
+		// crear el directorio
+		newDirPath := existingPath + "/" + folderName
+		_, err := createDirectory(newDirPath, sb, partitionPath, mountedPartition)
+		if err != nil {
+			return "", err
+		}
+		existingPath = newDirPath
+	}
+
+
+	return existingPath, nil
 }
