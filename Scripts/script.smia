@@ -6,5 +6,6 @@ fdisk -size=1 -unit=M -diskName="VIDIC-A.mia" -type=P -fit=FF -name="Particion4"
 mount -diskName="VIDIC-A.mia" -name="Particion1"
 mkfs -id=5E1A -type=full
 login -id=5E1A -user=root -pass=123
+mkdir -path="/home"
 mounted
 show

@@ -17,7 +17,7 @@ var (
 func GetMountedPartition(id string) (*structures.Partition, string, error) {
 	path := MountedPartitions[id]
 	if path == "" {
-		return nil, "", errors.New("la partición no está montada")
+		return nil, "", errors.New("partition not mounted")
 	}
 
 	var mbr structures.MBR
@@ -64,4 +64,37 @@ func GetAllMountedPartitionsFromFiles() error {
 		}
 	}
 	return nil
+}
+
+func GetMountedPartitionSuperblock(idPartition string) (*structures.SuperBlock, *structures.Partition, string, error) {
+	path := MountedPartitions[idPartition]
+	if path == "" {
+		return nil, nil, "", errors.New("la partición no está montada")
+	}
+	
+	absPath, err := utils.GetPathOfDisk(path)
+	if err != nil {
+		return nil, nil, "", err
+	}
+
+	var mbr structures.MBR
+
+	err = mbr.ReadFromFile(path)
+	if err != nil {
+		return nil, nil, "", err
+	}
+
+	partition, err := mbr.GetPartitionByID(idPartition)
+	if partition == nil {
+		return nil, nil, "", err
+	}
+
+	var sb structures.SuperBlock
+
+	err = sb.ReadFromFile(absPath, int64(partition.Part_start))
+	if err != nil {
+		return nil, nil, "", err
+	}
+
+	return &sb, partition, path, nil
 }

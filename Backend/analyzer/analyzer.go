@@ -57,8 +57,8 @@ func Lexer(input string) (string, error) {
 			fmt.Println("Se reconoció el comando mkfile")
 			return input, nil
 		case "mkdir":
-			fmt.Println("Se reconoció el comando mkdir")
-			return input, nil
+			res, err := commands.ParseMkdirCommand(tokens[1:])
+			return res, err
 		case "rep":
 			fmt.Println("Se reconoció el comando rep")
 			return input, nil

@@ -54,7 +54,7 @@ func (inode *Inode) ReadFromFile(path string, offset int64) error {
 }
 
 func (inode *Inode) WriteToFile(path string, offset int64) error {
-	file, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE, 0644)
+	file, err := os.OpenFile(path,os.O_RDWR|os.O_CREATE|os.O_SYNC,0644,)
 	if err != nil {
 		return err
 	}

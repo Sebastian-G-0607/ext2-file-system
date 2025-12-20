@@ -21,8 +21,8 @@ type SuperBlock struct {
 	S_magic             int32
 	S_inode_s           int32
 	S_block_s           int32
-	S_first_ino         int32
-	S_first_blo         int32
+	S_first_ino         int32		// offset de primer inodo libre
+	S_first_blo         int32		// offset de primer bloque libre
 	S_bm_inode_start    int32
 	S_bm_block_start    int32
 	S_inode_start       int32
@@ -32,7 +32,7 @@ type SuperBlock struct {
 
 // escribir el superbloque en el archivo binario (inicio de la partición)
 func (sb *SuperBlock) WriteToFile(path string, offset int64) error {
-	file, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE, 0644)
+	file, err := os.OpenFile(path,os.O_RDWR|os.O_CREATE|os.O_SYNC,0644,)
 	if err != nil {
 		return err
 	}

@@ -93,7 +93,7 @@ func try_CatCommand(commandParams *CatCommand) (string, error) {
 	}
 
 	var result strings.Builder
-	
+
 	// para cada archivo, buscar inodo y leer contenido
 	for _, filePath := range commandParams.files {
 		// se obtiene el inodo según el path
@@ -148,6 +148,11 @@ func try_CatCommand(commandParams *CatCommand) (string, error) {
 		}
 
 		result.WriteString(fmt.Sprintln(contentFile))
+
+		err = inode.WriteToFile(diskPath, int64(sb.S_inode_start+int32(inodeIndex)*sb.S_inode_s))
+		if err != nil {
+			return "", err
+		}
 	}
 
 	return result.String(), nil

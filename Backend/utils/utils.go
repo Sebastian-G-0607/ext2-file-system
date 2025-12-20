@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"path/filepath"
 	"strings"
 	"time"
 )
@@ -148,6 +149,34 @@ func GetInodeByPath(diskName string, filePath string, idPartition string) (int, 
 		return -1, structures.Inode{}, err
 	}
 
+	// si el path es /, retornar el inodo raíz
+	if filePath == "/" {
+		var mbr structures.MBR
+		err = mbr.ReadFromFile(diskName)
+		if err != nil {
+			return -1, structures.Inode{}, err
+		}
+		
+		partition, err := mbr.GetPartitionByID(idPartition)
+		if err != nil {
+			return -1, structures.Inode{}, err
+		}
+		
+		var superblock structures.SuperBlock
+		err = superblock.ReadFromFile(diskFilePath, int64(partition.Part_start))
+		if err != nil {
+			return -1, structures.Inode{}, err
+		}
+		
+		var rootInode structures.Inode
+		err = rootInode.ReadFromFile(diskFilePath, int64(superblock.S_inode_start))
+		if err != nil {
+			return -1, structures.Inode{}, err
+		}
+		
+		return 0, rootInode, nil
+	}
+
 	// obtiene el mbr
 	var mbr structures.MBR
 	err = mbr.ReadFromFile(diskName)
@@ -185,7 +214,7 @@ func GetInodeByPath(diskName string, filePath string, idPartition string) (int, 
 	inode.Print()
 
 	if inodeIndex == -1 {
-		return -1, structures.Inode{}, errors.New("no such file or directory")
+		return -1, structures.Inode{}, nil
 	}
 
 	return inodeIndex, inode, nil
@@ -277,4 +306,72 @@ func ReadContentOfInode(diskFilePath string, sb structures.SuperBlock, inode str
 	}
 
 	return content.String(), nil
+}
+
+func GetParentDirectories(path string) ([]string, string) {
+	path = filepath.Clean(path)
+
+	components := strings.Split(path, string(filepath.Separator))
+
+	var parentDirs []string
+
+	for i := 1; i < len(components)-1; i++ {
+		parentDirs = append(parentDirs, components[i])
+	}
+
+	destDir := components[len(components)-1]
+
+	return parentDirs, destDir
+}
+
+
+func GetParentAndDestination(path string) ([]string, string, error) {
+	// la ruta debe ser absoluta (empezar con '/')
+	if !strings.HasPrefix(path, "/") {
+		return nil, "", errors.New("path must start with '/'")
+	}
+
+	// divide la ruta en partes (sin elementos vacíos)
+	parts := strings.FieldsFunc(path, func(r rune) bool { return r == '/' })
+	if len(parts) == 0 {
+		return nil, "", errors.New("invalid path")
+	}
+
+	// obtener el nombre del archivo o carpeta (última parte)
+	destination := parts[len(parts)-1]
+
+	// obtener el directorio padre (todas las partes menos la última)
+	parentDirectory := []string{}
+	if len(parts) > 1 {
+		parentDirectory = parts[:len(parts)-1]
+	}
+
+	return parentDirectory, destination, nil
+
+}
+
+func GetParentPathAndDestination(path string) (string, string, error) {
+	// la ruta debe ser absoluta (empezar con '/')
+	if !strings.HasPrefix(path, "/") {
+		return "", "", errors.New("path must start with '/'")
+	}
+
+	// divide la ruta en partes (sin elementos vacíos)
+	parts := strings.FieldsFunc(path, func(r rune) bool { return r == '/' })
+	if len(parts) == 0 {
+		return "", "", errors.New("invalid path")
+	}
+
+	// obtener el nombre del archivo o carpeta (última parte)
+	destination := parts[len(parts)-1]
+
+	// obtener el directorio padre (todas las partes menos la última)
+	if len(parts) == 1 {
+		return "/", destination, nil // el padre es la raíz
+	}
+
+	parentParts := parts[:len(parts)-1]
+	parentPath := "/" + strings.Join(parentParts, "/")
+
+	return parentPath, destination, nil
 }
