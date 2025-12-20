@@ -19,6 +19,11 @@ fdisk -size=3 -unit=M -diskName="VIDIC-B.mia" -type=P -fit=BF -name="Montada1"
 fdisk -size=1 -unit=M -diskName="VIDIC-B.mia" -type=P -fit=BF -name="Montada2"
 fdisk -size=2 -unit=M -diskName="VIDIC-B.mia" -type=E -fit=WF -name="Montada3"
 fdisk -size=2 -unit=M -diskName="VIDIC-B.mia" -type=P -fit=FF -name="Montada4"
+fdisk -size=1 -unit=M -diskName="VIDIC-A.mia" -type=L -fit=FF -name="LogicaM1"
+fdisk -size=50 -unit=K -diskName="VIDIC-B.mia" -type=L -fit=FF -name="LogicaM2"
+fdisk -size=60 -unit=K -diskName="VIDIC-B.mia" -type=L -fit=WF -name="LogicaM3"
+fdisk -size=150 -unit=K -diskName="VIDIC-B.mia" -type=L -fit=FF -name="LogicaM4"
+fdisk -size=200 -unit=K -diskName="VIDIC-B.mia" -type=L -fit=WF -name="LogicaM5"
 
 # MONTAR 
 mount -diskName="VIDIC-A.mia" -name="Particion1"
@@ -117,6 +122,7 @@ mkfile -path="/home/main.go" -size=40
 mkfile -path="/home/api.js" -size=35
 mkfile -path="/home/cfg.ini" -size=10
 mkfile -path="/home/sys.bin" -size=60
+mkfile -path="/home/user/xlsx/hora.xlsx" -size=60
 mkfile -path="/home/doc.md" -size=15
 mkfile -path="/home/old.bak" -size=22
 mkfile -path="/home/key.pem" -size=10
@@ -133,6 +139,9 @@ mkfile -path="/config/d.json" -size=25
 mkfile -path="/config/e.xml" -size=30
 mkfile -path="/config/f1.txt" -size=12
 mkfile -path="/config/f2.txt" -size=14
+
+cat -file1="/home/user/xlsx/hora.xlsx" -file2="/home/user/a.txt" -file3="/config/f1.txt" 
+
 
 rep -id="5E1A" -name="mbr" -namereport="mbr_reportA1"
 rep -id="5E1A" -name="disk" -namereport="disk_reportA1"
