@@ -108,19 +108,20 @@ func try_CatCommand(commandParams *CatCommand) (string, error) {
 		// primero, validar si el usuario es el dueño del archivo
 		if inode.I_uid != global.CurrentUser.Uid {
 			// si no es el dueño, validar si pertenece al mismo grupo
-			if inode.I_gid != global.CurrentUser.Gid {
+			if inode.I_gid == global.CurrentUser.Gid {
 				if inode.I_perm[1] < '4' {
 					return "", fmt.Errorf("permission denied to read file '%s'", filePath)
 				}
+			} else {
+				// validar el permiso de otros
+				if inode.I_perm[2] < '4' {
+					return "", fmt.Errorf("permission denied to read file '%s'", filePath)
+				}			
 			}
-			// validar el permiso de otros
-			if inode.I_perm[2] < '4' {
+		} else { 
+			if inode.I_perm[0] < '4' {
 				return "", fmt.Errorf("permission denied to read file '%s'", filePath)
 			}			
-		}
-
-		if inode.I_perm[0] < '4' {
-			return "", fmt.Errorf("permission denied to read file '%s'", filePath)
 		}
 
 		// ruta absoluta del disco

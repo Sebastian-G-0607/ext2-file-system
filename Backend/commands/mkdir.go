@@ -131,6 +131,27 @@ func createDirectory(dirPath string, sb *structures.SuperBlock, partitionPath st
 		return "", err
 	}
 
+	// validar permisos del inodo
+
+	// primero, validar si el usuario es el dueño de la carpeta padre
+	if inode.I_uid != global.CurrentUser.Uid {
+		// si no es el dueño, validar si pertenece al mismo grupo
+		if inode.I_gid == global.CurrentUser.Gid {
+			if inode.I_perm[1] != '2' && inode.I_perm[1] != '3' && inode.I_perm[1] != '6' && inode.I_perm[1] != '7' { // permisos de escritura
+				return "", fmt.Errorf("permission denied to write in folder '%s'", parentDir)
+			}
+		} else {
+			// validar el permiso de otros
+			if inode.I_perm[2] != '2' && inode.I_perm[2] != '3' && inode.I_perm[2] != '6' && inode.I_perm[2] != '7' { // permisos de escritura
+				return "", fmt.Errorf("permission denied to write in folder '%s'", parentDir)
+			}		
+		}
+	} else {
+		if inode.I_perm[0] != '2' && inode.I_perm[0] != '3' && inode.I_perm[0] != '6' && inode.I_perm[0] != '7' {
+			return "", fmt.Errorf("permission denied to write in folder '%s'", parentDir)
+		}
+	}
+
 	if inodeIndex == -1 {
 		return "", errors.New("no such directory: " + parentDir)
 	}
@@ -231,7 +252,7 @@ func createDirectory(dirPath string, sb *structures.SuperBlock, partitionPath st
 			if err != nil {
 				return "", fmt.Errorf("error writing superblock to file: %w", err)
 			}
-			return destDir, nil
+			return dirPath, nil
 		}
 
 		if i >= 12 {
@@ -243,9 +264,6 @@ func createDirectory(dirPath string, sb *structures.SuperBlock, partitionPath st
 		if err != nil {
 			return "", err
 		}
-
-		fmt.Println("Inode with index:", blockIndex)
-		folderBlock.Print()
 
 		// buscar un espacio libre en el bloque de carpetas
 		for indexContent := 2; indexContent < len(folderBlock.B_content); indexContent++ {
@@ -321,7 +339,7 @@ func createDirectory(dirPath string, sb *structures.SuperBlock, partitionPath st
 				if err != nil {
 					return "", fmt.Errorf("error writing superblock to file: %w", err)
 				}
-				return destDir, nil
+				return dirPath, nil
 			}
 		}
 	}

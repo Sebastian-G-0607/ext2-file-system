@@ -375,3 +375,15 @@ func GetParentPathAndDestination(path string) (string, string, error) {
 
 	return parentPath, destination, nil
 }
+
+func GetContentChunks(s string) []string {
+	var blocks []string
+	for i := 0; i < len(s); i += 64 {
+		end := i + 64
+		if end > len(s) {
+			end = len(s)
+		}
+		blocks = append(blocks, s[i:end])
+	}
+	return blocks
+}

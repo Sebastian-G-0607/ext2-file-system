@@ -1,14 +1,15 @@
 package commands
 
 import (
-	// global "Backend/global"
-	// structures "Backend/structures"
-	// utils "Backend/utils"
+	global "Backend/global"
+	structures "Backend/structures"
+	utils "Backend/utils"
 	"errors"
 	"fmt"
 	"regexp"
 	"strconv"
 	"strings"
+	"time"
 )
 
 type mkfileCommand struct {
@@ -76,65 +77,296 @@ func ParseMkfileCommand(parts []string) (string, error) {
 		commandParams.size = 0
 	}
 
-	// name, err := try_MkfileCommand(commandParams)
-	// if err != nil {
-	// 	return "", err
-	// }
+	name, err := try_MkfileCommand(commandParams)
+	if err != nil {
+		return "", err
+	}
 
-	return "mkfile -> file created successfully", nil
+	return "mkfile -> file " + name + " created successfully", nil
 }
 
-// Función ficticia para crear el archivo (debe ser implementada)
-// func try_MkfileCommand(mkfile *mkfileCommand) (string, error) {
-// 	// verificar que el usuario logueado sea el root
-// 	if global.CurrentUser.Username != "root" && global.CurrentUser.Uid != 1 {
-// 		return "", errors.New("only the root user can create groups")
-// 	}
+func try_MkfileCommand(mkfile *mkfileCommand) (string, error) {
+	if mkfile.r {
+		// si -r está activado, crear directorios padres según sea necesario
+		// parentDirectories, destFileectory, err := utils.GetParentAndDestination(mkfile.path)
+		return "", errors.New("option -r not yet implemented")
+	} else {
+		// ruta absoluta del disco
+		diskPath, err := utils.GetPathOfDisk(global.CurrentUser.DiskName)
+		if err != nil {
+			return "", err
+		}
 
-// 	// obtener los directorios padre y el nombre del archivo
-// 	parentDirectory, fileName, err := utils.GetParentAndDestination(mkfile.path)
-// 	if err != nil {
-// 		return "", err
-// 	}
+		// obtener la estructura partición montada
+		partition, _, err := global.GetMountedPartition(global.CurrentUser.PartitionId)
+		if err != nil {
+			return "", err
+		}
 
-// 	// obtener el inodo del archivo users.txt
-// 	index, inode, err := utils.GetInodeByPath(global.CurrentUser.DiskName, "/users.txt", global.CurrentUser.PartitionId)
-// 	if err != nil {
-// 		return "", err
-// 	}
+		// obtener el superbloque de la partición
+		var sb structures.SuperBlock
+		err = sb.ReadFromFile(diskPath, int64(partition.Part_start))
+		if err != nil {
+			return "", err
+		}
 
-// 	// ruta absoluta del disco
-// 	diskPath, err := utils.GetPathOfDisk(global.CurrentUser.DiskName)
-// 	if err != nil {
-// 		return "", err
-// 	}
+		inodeIndex, _, err := utils.GetInodeByPath(global.CurrentUser.DiskName, mkfile.path, global.CurrentUser.PartitionId)
+		if err != nil {
+			return "", err
+		}
+		if inodeIndex != -1 {
+			return "", errors.New("file already exists: " + mkfile.path)
+		}
 
-// 	// obtener la estructura partición montada
-// 	partition, _, err := global.GetMountedPartition(global.CurrentUser.PartitionId)
-// 	if err != nil {
-// 		return "", err
-// 	}
+		// generar contenido de archivo simulado
+		content := fillContent(mkfile.size)
 
-// 	// obtener el superbloque de la partición
-// 	var sb structures.SuperBlock
-// 	err = sb.ReadFromFile(diskPath, int64(partition.Part_start))
-// 	if err != nil {
-// 		return "", err
-// 	}
-	
-// 	// Generar el contenido del archivo si no se proporcionó
-// 	content := fillContent(mkfile.size)
+		// dividir el contenido en bloques de 64 bytes
+		chuncks := utils.GetContentChunks(content)
 
-// 	fmt.Println(index, inode, fileName)
+		// Crear el directorio
+		newFile, err := createFile(mkfile.path, &sb, diskPath, partition, chuncks)
+		if err != nil {
+			return "", err
+		}
+		return newFile, nil
+	}
+}
 
-// 	// Crear el archivo
-// 	// err = createFile(mkfile.path, mkfile.size, content, partitionSuperblock, partitionPath, mountedPartition)
-// 	// if err != nil {
-// 	// 	err = fmt.Errorf("error al crear el archivo: %w", err)
-// 	// }
+func createFile(filePath string, sb *structures.SuperBlock, partitionPath string, mountedPartition *structures.Partition, chunks []string) (string, error) {
+	parentDir, destFile, err := utils.GetParentPathAndDestination(filePath)
+	if err != nil {
+		return "", err
+	}
 
-// 	return content, nil
-// }
+	if len(destFile) > 12 {
+		return "", errors.New("file name exceeds 12 characters")
+	}
+
+	// buscar el inodo del directorio padre
+	inodeIndex, inode, err := utils.GetInodeByPath(global.CurrentUser.DiskName, parentDir, global.CurrentUser.PartitionId)
+	if err != nil {
+		return "", err
+	}
+
+	// primero, validar si el usuario es el dueño de la carpeta padre
+	if inode.I_uid != global.CurrentUser.Uid {
+		// si no es el dueño, validar si pertenece al mismo grupo
+		if inode.I_gid == global.CurrentUser.Gid {
+			if inode.I_perm[1] != '2' && inode.I_perm[1] != '3' && inode.I_perm[1] != '6' && inode.I_perm[1] != '7' { // permisos de escritura
+				return "", fmt.Errorf("permission denied to write in folder '%s'", parentDir)
+			}
+		} else {
+			// validar el permiso de otros
+			if inode.I_perm[2] != '2' && inode.I_perm[2] != '3' && inode.I_perm[2] != '6' && inode.I_perm[2] != '7' { // permisos de escritura
+				return "", fmt.Errorf("permission denied to write in folder '%s'", parentDir)
+			}		
+		}
+	} else {
+		if inode.I_perm[0] != '2' && inode.I_perm[0] != '3' && inode.I_perm[0] != '6' && inode.I_perm[0] != '7' {
+			return "", fmt.Errorf("permission denied to write in folder '%s'", parentDir)
+		}
+	}
+
+
+	if inodeIndex == -1 {
+		return "", errors.New("no such directory: " + parentDir)
+	}
+
+	// recorrer los bloques libres y asignar uno al nuevo directorio
+	for i, blockIndex := range inode.I_block {
+		if blockIndex == -1 {
+			// el actual puntero del inodo ahora apunta a un nuevo bloque de carpetas
+			inode.I_block[i] = sb.S_blocks_count
+			inode.WriteToFile(partitionPath, int64(sb.S_inode_start + sb.S_inode_s*int32(inodeIndex)))
+
+			// crear un nuevo bloque de carpeta
+			newFolderBlock := &structures.Folderblock{
+				B_content: [4]structures.Foldercontent{
+					{B_name: [12]byte{'-'}, B_inodo: sb.S_inodes_count},  // nuevo directorio
+					{B_name: [12]byte{'-'}, B_inodo: -1},  // directorio padre
+					{B_name: [12]byte{'-'}, B_inodo: -1}, // apuntador 1
+					{B_name: [12]byte{'-'}, B_inodo: -1}, // apuntador 2
+				},
+			}
+
+			// actualizar el bitmap de bloques
+			err = sb.IncreaseBlock(partitionPath)
+			if err != nil {
+				return "", err
+			}
+
+			// serializar el bloque de carpeta
+			err = newFolderBlock.WriteToFile(partitionPath, int64(sb.S_first_blo))
+			if err != nil {
+				return "", err
+			}
+
+			// actualizar el superbloque
+			sb.S_blocks_count++
+			sb.S_free_blocks_count--
+			sb.S_first_blo += sb.S_block_s
+
+			// nuevo inodo
+			newInode := &structures.Inode{
+				I_uid:   global.CurrentUser.Uid,
+				I_gid:   global.CurrentUser.Gid,
+				I_s:     0,
+				I_atime: float32(time.Now().Unix()),
+				I_ctime: float32(time.Now().Unix()),
+				I_mtime: float32(time.Now().Unix()),
+				I_block: [15]int32{-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1},
+				I_type:  [1]byte{'1'}, // tipo archivo
+				I_perm:  [3]byte{'6', '6', '4'},
+			}
+
+			// Crear el bloques del archivo
+			for i := 0; i < len(chunks); i++ {
+				// Actualizamos el inodo del archivo
+				newInode.I_block[i] = sb.S_blocks_count
+
+				// Creamos el bloque del archivo
+				fileBlock := &structures.Fileblock{
+					B_content: [64]byte{},
+				}
+				// Copiamos el texto de usuarios en el bloque
+				copy(fileBlock.B_content[:], chunks[i])
+
+				// Serializar el bloque de users.txt
+				err = fileBlock.WriteToFile(partitionPath, int64(sb.S_first_blo))
+				if err != nil {
+					return "", err
+				}
+
+				// Actualizar el bitmap de bloques
+				err = sb.IncreaseBlock(partitionPath)
+				if err != nil {
+					return "", err
+				}
+
+				// Actualizamos el superbloque
+				sb.S_blocks_count++
+				sb.S_free_blocks_count--
+				sb.S_first_blo += sb.S_block_s
+			}
+
+			err := newInode.WriteToFile(partitionPath, int64(sb.S_first_ino))
+			if err != nil {
+				return "", err
+			}
+
+			// actualizar el bitmap de inodos
+			err = sb.IncreaseInode(partitionPath)
+			if err != nil {
+				return "", err
+			}
+
+			// actualizar el superbloque
+			sb.S_inodes_count++
+			sb.S_free_inodes_count--
+			sb.S_first_ino += sb.S_inode_s
+
+			// Serializar el superbloque
+			err = sb.WriteToFile(partitionPath, int64(mountedPartition.Part_start))
+			if err != nil {
+				return "", fmt.Errorf("error writing superblock to file: %w", err)
+			}
+			return filePath, nil
+		}
+
+		if i >= 12 {
+			return "", errors.New("no enough space to create new file")
+		}
+
+		folderBlock := structures.Folderblock{}
+		err := folderBlock.ReadFromFile(partitionPath, int64(sb.S_block_start+sb.S_block_s*blockIndex))
+		if err != nil {
+			return "", err
+		}
+
+		// buscar un espacio libre en el bloque de carpetas
+		for indexContent := 2; indexContent < len(folderBlock.B_content); indexContent++ {
+			content := folderBlock.B_content[indexContent]
+
+			if content.B_inodo == -1 {
+				// espacio libre encontrado, asignar nuevo inodo
+				
+				content.B_inodo = sb.S_inodes_count
+				copy(content.B_name[:], []byte(destFile))
+
+				folderBlock.B_content[indexContent] = content
+
+				folderBlock.WriteToFile(partitionPath, int64(sb.S_block_start+sb.S_block_s*blockIndex))
+
+				newInode := &structures.Inode{
+					I_uid:   global.CurrentUser.Uid,
+					I_gid:   global.CurrentUser.Gid,
+					I_s:     0,
+					I_atime: float32(time.Now().Unix()),
+					I_ctime: float32(time.Now().Unix()),
+					I_mtime: float32(time.Now().Unix()),
+					I_block: [15]int32{-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1},
+					I_type:  [1]byte{'1'}, // tipo archivo
+					I_perm:  [3]byte{'6', '6', '4'},
+				}
+
+				// Crear el bloques del archivo
+				for i := 0; i < len(chunks); i++ {
+					// Actualizamos el inodo del archivo
+					newInode.I_block[i] = sb.S_blocks_count
+
+					// Creamos el bloque del archivo
+					fileBlock := &structures.Fileblock{
+						B_content: [64]byte{},
+					}
+					// Copiamos el texto de usuarios en el bloque
+					copy(fileBlock.B_content[:], chunks[i])
+
+					// Serializar el bloque de users.txt
+					err = fileBlock.WriteToFile(partitionPath, int64(sb.S_first_blo))
+					if err != nil {
+						return "", err
+					}
+
+					// Actualizar el bitmap de bloques
+					err = sb.IncreaseBlock(partitionPath)
+					if err != nil {
+						return "", err
+					}
+
+					// Actualizamos el superbloque
+					sb.S_blocks_count++
+					sb.S_free_blocks_count--
+					sb.S_first_blo += sb.S_block_s
+				}
+
+				err := newInode.WriteToFile(partitionPath, int64(sb.S_first_ino))
+				if err != nil {
+					return "", err
+				}
+
+				// actualizar el bitmap de inodos
+				err = sb.IncreaseInode(partitionPath)
+				if err != nil {
+					return "", err
+				}
+
+				// actualizar el superbloque
+				sb.S_inodes_count++
+				sb.S_free_inodes_count--
+				sb.S_first_ino += sb.S_inode_s
+
+				// Serializar el superbloque
+				err = sb.WriteToFile(partitionPath, int64(mountedPartition.Part_start))
+				if err != nil {
+					return "", fmt.Errorf("error writing superblock to file: %w", err)
+				}
+				return filePath, nil
+			}
+		}
+	}
+	return "", errors.New("no enough space to create new file")
+}
 
 func fillContent(size int) string {
 	content := ""
