@@ -99,11 +99,12 @@ func try_CatCommand(commandParams *CatCommand) (string, error) {
 		// se obtiene el inodo según el path
 		inodeIndex, inode, err := utils.GetInodeByPath(global.CurrentUser.DiskName, filePath, global.CurrentUser.PartitionId)
 		if err != nil {
-			result.WriteString(fmt.Sprintf("error reading file '%s': %v\n", filePath, err))
-			continue
+			return "", fmt.Errorf("error reading file '%s': %v", filePath, err)
 		}
 
-		// validar permisos del inodo
+		if inodeIndex == -1 {
+			return "", fmt.Errorf("error reading file '%s': file does not exist", filePath)
+		}
 
 		// primero, validar si el usuario es el dueño del archivo
 		if inode.I_uid != global.CurrentUser.Uid {

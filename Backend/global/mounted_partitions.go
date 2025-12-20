@@ -98,3 +98,36 @@ func GetMountedPartitionSuperblock(idPartition string) (*structures.SuperBlock, 
 
 	return &sb, partition, path, nil
 }
+
+func GetMountedPartitionForReports(id string) (*structures.MBR, *structures.SuperBlock, string, error) {
+	path := MountedPartitions[id]
+	if path == "" {
+		return nil, nil, "", errors.New("partition not mounted")
+	}
+
+	var mbr structures.MBR
+	
+	absPath, err := utils.GetPathOfDisk(path)
+	if err != nil {
+		return nil, nil, "", err
+	}
+
+	err = mbr.ReadFromFile(path)
+	if err != nil {
+		return nil, nil, "", err
+	}
+
+	partition, err := mbr.GetPartitionByID(id)
+	if partition == nil {
+		return nil, nil, "", err
+	}
+
+	var sb structures.SuperBlock
+
+	err = sb.ReadFromFile(absPath, int64(partition.Part_start))
+	if err != nil {
+		return nil, nil, "", err
+	}
+
+	return &mbr, &sb, path, nil
+}

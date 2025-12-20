@@ -1,2 +1,6 @@
 *.mia
+*.svg
+*.png
+*.jpg
+*.dot
 current_disk.txt

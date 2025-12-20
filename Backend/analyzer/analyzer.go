@@ -60,8 +60,8 @@ func Lexer(input string) (string, error) {
 			res, err := commands.ParseMkdirCommand(tokens[1:])
 			return res, err
 		case "rep":
-			fmt.Println("Se reconoció el comando rep")
-			return input, nil
+			res, err := commands.ParseRepCommand(tokens[1:])
+			return res, err
 		default:
 			// Si el comando no es reconocido, devuelve un error
 			return "", fmt.Errorf("unknown command: %s", tokens[0])

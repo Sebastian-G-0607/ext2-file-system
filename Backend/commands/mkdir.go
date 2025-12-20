@@ -21,7 +21,7 @@ func ParseMkdirCommand(parts []string) (string, error) {
 
 	parameters := strings.Join(parts, " ")
 
-	re := regexp.MustCompile(`-path="[^"]+"|-path=[^\s]+|-p`)
+	re := regexp.MustCompile(`(?i)-path="[^"]+"|-path=[^\s]+|-p`)
 
 	matches := re.FindAllString(parameters, -1)
 
@@ -130,8 +130,10 @@ func createDirectory(dirPath string, sb *structures.SuperBlock, partitionPath st
 	if err != nil {
 		return "", err
 	}
-
-	// validar permisos del inodo
+	
+	if inodeIndex == -1 {
+		return "", errors.New("no such directory: " + parentDir)
+	}
 
 	// primero, validar si el usuario es el dueño de la carpeta padre
 	if inode.I_uid != global.CurrentUser.Uid {
@@ -152,9 +154,6 @@ func createDirectory(dirPath string, sb *structures.SuperBlock, partitionPath st
 		}
 	}
 
-	if inodeIndex == -1 {
-		return "", errors.New("no such directory: " + parentDir)
-	}
 
 	// recorrer los bloques libres y asignar uno al nuevo directorio
 	for i, blockIndex := range inode.I_block {

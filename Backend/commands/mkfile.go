@@ -148,6 +148,9 @@ func createFile(filePath string, sb *structures.SuperBlock, partitionPath string
 	if err != nil {
 		return "", err
 	}
+	if inodeIndex == -1 {
+		return "", errors.New("no such directory: " + parentDir)
+	}
 
 	// primero, validar si el usuario es el dueño de la carpeta padre
 	if inode.I_uid != global.CurrentUser.Uid {
@@ -168,10 +171,6 @@ func createFile(filePath string, sb *structures.SuperBlock, partitionPath string
 		}
 	}
 
-
-	if inodeIndex == -1 {
-		return "", errors.New("no such directory: " + parentDir)
-	}
 
 	// recorrer los bloques libres y asignar uno al nuevo directorio
 	for i, blockIndex := range inode.I_block {
