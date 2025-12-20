@@ -188,6 +188,7 @@ func createFile(filePath string, sb *structures.SuperBlock, partitionPath string
 					{B_name: [12]byte{'-'}, B_inodo: -1}, // apuntador 2
 				},
 			}
+			copy(newFolderBlock.B_content[0].B_name[:], []byte(destFile))
 
 			// actualizar el bitmap de bloques
 			err = sb.IncreaseBlock(partitionPath)

@@ -116,11 +116,24 @@ func try_RepCommand(rep *RepCommand) (string, error) {
 			if err != nil {
 				fmt.Printf("Error: %v\n", err)
 			}
+		case "bm_bloc":
+			file, err = reports.ReportBlocksBM(mountedSb, diskName, rep.nameReport)
+			if err != nil {
+				fmt.Printf("Error: %v\n", err)
+			}
+		case "bm_inode":
+			file, err = reports.ReportInodesBM(mountedSb, diskName, rep.nameReport)
+			if err != nil {
+				fmt.Printf("Error: %v\n", err)
+			}
+		case "tree":
+			file, err = reports.ReportTree(mountedMbr, mountedSb, diskName, rep.nameReport)
+			if err != nil {
+				fmt.Printf("Error: %v\n", err)
+			}
 		default:
 			return "", fmt.Errorf("unknown report name: %s", rep.name)
 	}
-
-
 
 	return file, err
 }

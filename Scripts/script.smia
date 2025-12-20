@@ -6,6 +6,53 @@ fdisk -size=1 -unit=M -diskName="VIDIC-A.mia" -type=P -fit=FF -name="Particion4"
 mount -diskName="VIDIC-A.mia" -name="Particion1"
 mkfs -id=5E1A -type=full
 login -id=5E1A -user=root -pass=123
+mkgrp -name=admin
+mkgrp -name=users
+mkusr -user=sebas -pass=12345 -grp=admin
+mkusr -user=guest -pass=1234 -grp=users
 mkdir -path="/home"
-mounted
-show
+mkdir -path="/home/user"
+mkdir -path="/home/user/docs"
+mkdir -path="/var"
+mkdir -path="/var/logs"
+mkdir -path="/config"
+mkfile -path="/home/a.txt" -size=10
+mkfile -path="/home/b.log" -size=15
+mkfile -path="/home/c.csv" -size=20
+mkfile -path="/home/d.json" -size=25
+mkfile -path="/home/e.xml" -size=30
+mkfile -path="/home/f1.txt" -size=12
+mkfile -path="/home/f2.txt" -size=14
+mkfile -path="/home/data.db" -size=50
+mkfile -path="/home/user.id" -size=5
+mkfile -path="/home/temp.tmp" -size=8
+mkfile -path="/home/img.png" -size=100
+mkfile -path="/home/icon.ico" -size=2
+mkfile -path="/home/run.sh" -size=10
+mkfile -path="/home/main.go" -size=40
+mkfile -path="/home/api.js" -size=35
+mkfile -path="/home/cfg.ini" -size=10
+mkfile -path="/home/sys.bin" -size=60
+mkfile -path="/home/doc.md" -size=15
+mkfile -path="/home/old.bak" -size=22
+mkfile -path="/home/key.pem" -size=10
+mkfile -path="/home/user/a.txt" -size=10
+mkfile -path="/home/user/b.log" -size=15
+mkfile -path="/home/user/c.csv" -size=20
+mkfile -path="/home/user/d.json" -size=25
+mkfile -path="/home/user/e.xml" -size=30
+mkfile -path="/home/user/f1.txt" -size=12
+mkfile -path="/config/a.txt" -size=10
+mkfile -path="/config/b.log" -size=15
+mkfile -path="/config/c.csv" -size=20
+mkfile -path="/config/d.json" -size=25
+mkfile -path="/config/e.xml" -size=30
+mkfile -path="/config/f1.txt" -size=12
+mkfile -path="/config/f2.txt" -size=14
+rep -id="5E1A" -name="mbr" -namereport="mbr_report"
+rep -id="5E1A" -name="disk" -namereport="disk_report"
+rep -id="5E1A" -name="inode" -namereport="inode_report"
+rep -id="5E1A" -name="block" -namereport="block_report"
+rep -id="5E1A" -name="bm_inode" -namereport="bmInode_report"
+rep -id="5E1A" -name="bm_bloc" -namereport="bmBlock_report"
+rep -id="5E1A" -name="tree" -namereport="tree_report"

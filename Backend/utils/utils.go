@@ -261,7 +261,7 @@ func GetInodeStructure(diskFilePath string, sb structures.SuperBlock, parts []st
 		}
 
 		// recorrer solo los punteros de índice 2 y 3 (si existen)
-		for i := 2; i <= 3 && i < len(folderBlock.B_content); i++ {
+		for i := 0; i <= 3 && i < len(folderBlock.B_content); i++ {
 			folderPointer := folderBlock.B_content[i]
 			if string(bytes.TrimRight(folderPointer.B_name[:], "\x00")) == parts[0] {
 				// si coinciden, llamada recursiva con la siguiente parte

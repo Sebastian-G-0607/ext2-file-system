@@ -171,6 +171,7 @@ func createDirectory(dirPath string, sb *structures.SuperBlock, partitionPath st
 					{B_name: [12]byte{'-'}, B_inodo: -1}, // apuntador 2
 				},
 			}
+			copy(newFolderBlock.B_content[0].B_name[:], []byte(destDir))
 
 			// actualizar el bitmap de bloques
 			err = sb.IncreaseBlock(partitionPath)
@@ -265,7 +266,7 @@ func createDirectory(dirPath string, sb *structures.SuperBlock, partitionPath st
 		}
 
 		// buscar un espacio libre en el bloque de carpetas
-		for indexContent := 2; indexContent < len(folderBlock.B_content); indexContent++ {
+		for indexContent := 0; indexContent < len(folderBlock.B_content); indexContent++ {
 			content := folderBlock.B_content[indexContent]
 
 			if content.B_inodo == -1 {
