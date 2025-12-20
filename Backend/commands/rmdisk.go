@@ -19,7 +19,7 @@ func ParseRmdiskCommand(parts []string) (string, error) {
 
 	parameters := strings.Join(parts, " ")
 
-	re := regexp.MustCompile(`(?i)-diskname="[^"]+"`)
+	re := regexp.MustCompile(`(?i)-diskname="[^"]+"|-diskname=[^\s]+`)
 
 	matches := re.FindAllString(parameters, -1)
 

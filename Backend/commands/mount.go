@@ -97,6 +97,11 @@ func MountPartition(mount *MountCommand) (string, error) {
 		return "", err
 	}
 
+	path, ok := global.MountedPartitions[idPartition]
+	if ok {
+		return "", errors.New("partition already mounted: " + path) 
+	}
+
 	// guardar el path del disco de la partición montada en la lista de globales
 	global.MountedPartitions[idPartition] = mount.path
 

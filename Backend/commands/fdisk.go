@@ -25,7 +25,7 @@ func ParseFdiskCommand(parts []string) (string, error) {
 
 	parameters := strings.Join(parts, " ")
 
-	re := regexp.MustCompile(`(?i)-size=\d+|-unit=[kKmMBb]|-fit=[bBfFwW]{2}|-diskname="[^"]+"|-type=[PEL]|-name="[^"]+"`)
+	re := regexp.MustCompile(`(?i)-size=\d+|-unit=[kKmMBb]|-fit=[bBfFwW]{2}|-diskname="[^"]+"|-diskname=[^\s]+|-type=[PEL]|-name="[^"]+"|-name=[^\s]+`)
 
 	matches := re.FindAllString(parameters, -1)
 
@@ -57,7 +57,7 @@ func ParseFdiskCommand(parts []string) (string, error) {
 			commandParams.size = size
 
 		case "-unit":
-			if value != "K" && value != "M" && value != "B" {
+			if value != "K" && value != "M" && value != "B" && value != "k" && value != "m" && value != "b" {
 				return "", errors.New("unit must be K, M, or B")
 			}
 			commandParams.unit = strings.ToUpper(value)
@@ -363,7 +363,8 @@ func CreateLogical(partition *structures.Partition, sizeBytes int, fdisk *FdiskC
 
 func PartitionExists(mbr *structures.MBR, name string) bool {
 	for _, partition := range mbr.Mbr_partitions {
-		if strings.TrimSpace(string(partition.Part_name[:])) == name {
+		partName := strings.Trim(string(partition.Part_name[:]), "\x00 ")
+		if partName == name {
 			return true
 		}
 	}

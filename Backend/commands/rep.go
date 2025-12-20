@@ -20,7 +20,7 @@ func ParseRepCommand(parts []string) (string, error) {
 
 	parameters := strings.Join(parts, " ")
 
-	re := regexp.MustCompile(`(?i)-name="[^"]+"|-name=[^\s]+"|-namereport="[^"]+"|-namereport=[^\s]+"|-id="[^"]+"|-id=[^\s]+"`)
+	re := regexp.MustCompile(`(?i)-name="[^"]+"|-name=[^\s]+|-namereport="[^"]+"|-namereport=[^\s]+|-id="[^"]+"|-id=[^\s]+`)
 
 	matches := re.FindAllString(parameters, -1)
 
@@ -116,7 +116,7 @@ func try_RepCommand(rep *RepCommand) (string, error) {
 			if err != nil {
 				fmt.Printf("Error: %v\n", err)
 			}
-		case "bm_bloc":
+		case "bm_block":
 			file, err = reports.ReportBlocksBM(mountedSb, diskName, rep.nameReport)
 			if err != nil {
 				fmt.Printf("Error: %v\n", err)

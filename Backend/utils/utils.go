@@ -11,7 +11,7 @@ import (
 )
 
 // prefijo para todos los nombres de los discos
-var prefixDiskName = "VIDIC-"
+var prefixDiskName = "VDIC-"
 
 func ToBytes(s int, u string) (int, error) {
 	switch u {
@@ -104,7 +104,7 @@ func GetLetterFromDisk(path string) (string, error) {
 		return "", errors.New("invalid disk name format")
 	}
 
-	// Extraer la letra: VIDIC-A.mia -> A
+	// Extraer la letra: VDIC-A.mia -> A
 	letter := strings.TrimPrefix(filename, prefixDiskName)
 	letter = strings.TrimSuffix(letter, ".mia")
 

@@ -22,7 +22,7 @@ func ParseMkfsCommand(tokens []string) (string, error) {
 	commandParams := &MkfsCommand{}
 
 	args := strings.Join(tokens, " ")
-	re := regexp.MustCompile(`(?i)-id=[^\s]+|-type=[^\s]+`)
+	re := regexp.MustCompile(`(?i)-id=[^\s]+|-id="[^"]+"|-type=[^\s]+`)
 	matches := re.FindAllString(args, -1)
 
 	if len(matches) != len(tokens) {

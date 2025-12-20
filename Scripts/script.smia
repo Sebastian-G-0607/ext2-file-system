@@ -1,35 +1,35 @@
 mkdisk -size=18 -unit=M
 
 # CREACIÓN DE PARTICIONES PRIMARIAS Y EXTENDIDA
-fdisk -size=4 -unit=M -diskName="VIDIC-A.mia" -type=P -fit=BF -name="Particion1"
-fdisk -size=5 -unit=M -diskName="VIDIC-A.mia" -type=P -fit=BF -name="Particion2"
-fdisk -size=4 -unit=M -diskName="VIDIC-A.mia" -type=E -fit=WF -name="Particion3"
-fdisk -size=1 -unit=M -diskName="VIDIC-A.mia" -type=L -fit=FF -name="Logica1"
-fdisk -size=500 -unit=K -diskName="VIDIC-A.mia" -type=L -fit=FF -name="Logica2"
-fdisk -size=600 -unit=K -diskName="VIDIC-A.mia" -type=L -fit=WF -name="Logica3"
-fdisk -size=500 -unit=K -diskName="VIDIC-A.mia" -type=L -fit=FF -name="Logica4"
-fdisk -size=600 -unit=K -diskName="VIDIC-A.mia" -type=L -fit=WF -name="Logica5"
-fdisk -size=1 -unit=M -diskName="VIDIC-A.mia" -type=P -fit=FF -name="Particion4"
+fdisk -size=4 -unit=M -diskName="VDIC-A.mia" -type=P -fit=BF -name="Particion1"
+fdisk -size=5 -unit=M -diskName="VDIC-A.mia" -type=P -fit=BF -name="Particion2"
+fdisk -size=4 -unit=M -diskName="VDIC-A.mia" -type=E -fit=WF -name="Particion3"
+fdisk -size=1 -unit=M -diskName="VDIC-A.mia" -type=L -fit=FF -name="Logica1"
+fdisk -size=500 -unit=K -diskName="VDIC-A.mia" -type=L -fit=FF -name="Logica2"
+fdisk -size=600 -unit=K -diskName="VDIC-A.mia" -type=L -fit=WF -name="Logica3"
+fdisk -size=500 -unit=K -diskName="VDIC-A.mia" -type=L -fit=FF -name="Logica4"
+fdisk -size=600 -unit=K -diskName="VDIC-A.mia" -type=L -fit=WF -name="Logica5"
+fdisk -size=1 -unit=M -diskName="VDIC-A.mia" -type=P -fit=FF -name="Particion4"
 
 # CREAR OTRO DISCO
 mkdisk -size=14 -unit=M
 
 # CREARLE PARTICIONES
-fdisk -size=3 -unit=M -diskName="VIDIC-B.mia" -type=P -fit=BF -name="Montada1"
-fdisk -size=1 -unit=M -diskName="VIDIC-B.mia" -type=P -fit=BF -name="Montada2"
-fdisk -size=2 -unit=M -diskName="VIDIC-B.mia" -type=E -fit=WF -name="Montada3"
-fdisk -size=2 -unit=M -diskName="VIDIC-B.mia" -type=P -fit=FF -name="Montada4"
-fdisk -size=125 -unit=K -diskName="VIDIC-A.mia" -type=L -fit=FF -name="LogicaM1"
-fdisk -size=50 -unit=K -diskName="VIDIC-B.mia" -type=L -fit=FF -name="LogicaM2"
-fdisk -size=60 -unit=K -diskName="VIDIC-B.mia" -type=L -fit=WF -name="LogicaM3"
-fdisk -size=150 -unit=K -diskName="VIDIC-B.mia" -type=L -fit=FF -name="LogicaM4"
-fdisk -size=200 -unit=K -diskName="VIDIC-B.mia" -type=L -fit=WF -name="LogicaM5"
+fdisk -size=3 -unit=M -diskName="VDIC-B.mia" -type=P -fit=BF -name="Montada1"
+fdisk -size=1 -unit=M -diskName="VDIC-B.mia" -type=P -fit=BF -name="Montada2"
+fdisk -size=2 -unit=M -diskName="VDIC-B.mia" -type=E -fit=WF -name="Montada3"
+fdisk -size=2 -unit=M -diskName="VDIC-B.mia" -type=P -fit=FF -name="Montada4"
+fdisk -size=125 -unit=K -diskName="VDIC-A.mia" -type=L -fit=FF -name="LogicaM1"
+fdisk -size=50 -unit=K -diskName="VDIC-B.mia" -type=L -fit=FF -name="LogicaM2"
+fdisk -size=60 -unit=K -diskName="VDIC-B.mia" -type=L -fit=WF -name="LogicaM3"
+fdisk -size=150 -unit=K -diskName="VDIC-B.mia" -type=L -fit=FF -name="LogicaM4"
+fdisk -size=200 -unit=K -diskName="VDIC-B.mia" -type=L -fit=WF -name="LogicaM5"
 
 # MONTAR 
-mount -diskName="VIDIC-A.mia" -name="Particion1"
-mount -diskName="VIDIC-A.mia" -name="Particion2"
-mount -diskName="VIDIC-A.mia" -name="Particion4"
-mount -diskName="VIDIC-B.mia" -name="Montada4"
+mount -diskName="VDIC-A.mia" -name="Particion1"
+mount -diskName="VDIC-A.mia" -name="Particion2"
+mount -diskName="VDIC-A.mia" -name="Particion4"
+mount -diskName="VDIC-B.mia" -name="Montada4"
 
 # MOSTRAR MONTADAS
 mounted
@@ -51,7 +51,7 @@ cat -file1="/users.txt"
 logout
 
 # CERRAR SESIÓN EN EL DISCO ACTUAL
-# rmdisk -diskName="VIDIC-A.mia"
+# rmdisk -diskName="VDIC-A.mia"
 
 # VERIFICAR QUE SE ELIMINARON PARTICIONES DEL DISCO A
 mounted

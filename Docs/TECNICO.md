@@ -381,7 +381,7 @@ mkdisk -size=200
 ```
 
 **Efectos internos:**
-1. Crea archivo binario con nombre automático (VIDIC-X.mia)
+1. Crea archivo binario con nombre automático (VDIC-X.mia)
 2. Inicializa el archivo con bytes 0
 3. Escribe estructura MBR al inicio del archivo
 4. Inicializa 4 particiones vacías
@@ -405,7 +405,7 @@ rmdisk -diskname="<nombre.mia>"
 
 **Ejemplo:**
 ```bash
-rmdisk -diskname="VIDIC-A.mia"
+rmdisk -diskname="VDIC-A.mia"
 ```
 
 **Efectos internos:**
@@ -439,9 +439,9 @@ fdisk -size=<tamaño> -diskname="<disco>" -name="<nombre>" [-unit=<B|K|M>] [-typ
 
 **Ejemplos:**
 ```bash
-fdisk -size=50 -unit=M -diskname="VIDIC-A.mia" -name="Part1" -type=P
-fdisk -size=100 -diskname="VIDIC-A.mia" -name="Extended" -type=E
-fdisk -size=20 -diskname="VIDIC-A.mia" -name="Logical1" -type=L
+fdisk -size=50 -unit=M -diskname="VDIC-A.mia" -name="Part1" -type=P
+fdisk -size=100 -diskname="VDIC-A.mia" -name="Extended" -type=E
+fdisk -size=20 -diskname="VDIC-A.mia" -name="Logical1" -type=L
 ```
 
 **Efectos internos:**
@@ -469,7 +469,7 @@ mount -diskname="<disco>" -name="<partición>"
 
 **Ejemplo:**
 ```bash
-mount -diskname="VIDIC-A.mia" -name="Part1"
+mount -diskname="VDIC-A.mia" -name="Part1"
 ```
 
 **Efectos internos:**
@@ -491,8 +491,8 @@ mounted
 **Ejemplo de salida:**
 ```
 Mounted Partitions:
-  ID: 5E1A -> Disk: VIDIC-A.mia
-  ID: 5E1B -> Disk: VIDIC-B.mia
+  ID: 5E1A -> Disk: VDIC-A.mia
+  ID: 5E1B -> Disk: VDIC-B.mia
 ```
 
 ---
