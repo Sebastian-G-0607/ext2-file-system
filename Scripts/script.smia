@@ -1,22 +1,106 @@
 mkdisk -size=18 -unit=M
+
+# CREACIÓN DE PARTICIONES PRIMARIAS Y EXTENDIDA
 fdisk -size=4 -unit=M -diskName="VIDIC-A.mia" -type=P -fit=BF -name="Particion1"
-fdisk -size=6 -unit=M -diskName="VIDIC-A.mia" -type=P -fit=BF -name="Particion2"
+fdisk -size=5 -unit=M -diskName="VIDIC-A.mia" -type=P -fit=BF -name="Particion2"
 fdisk -size=4 -unit=M -diskName="VIDIC-A.mia" -type=E -fit=WF -name="Particion3"
+fdisk -size=1 -unit=M -diskName="VIDIC-A.mia" -type=L -fit=FF -name="Logica1"
+fdisk -size=500 -unit=K -diskName="VIDIC-A.mia" -type=L -fit=FF -name="Logica2"
+fdisk -size=600 -unit=K -diskName="VIDIC-A.mia" -type=L -fit=WF -name="Logica3"
+fdisk -size=500 -unit=K -diskName="VIDIC-A.mia" -type=L -fit=FF -name="Logica4"
+fdisk -size=600 -unit=K -diskName="VIDIC-A.mia" -type=L -fit=WF -name="Logica5"
 fdisk -size=1 -unit=M -diskName="VIDIC-A.mia" -type=P -fit=FF -name="Particion4"
+
+# CREAR OTRO DISCO
+mkdisk -size=14 -unit=M
+
+# CREARLE PARTICIONES
+fdisk -size=3 -unit=M -diskName="VIDIC-B.mia" -type=P -fit=BF -name="Montada1"
+fdisk -size=1 -unit=M -diskName="VIDIC-B.mia" -type=P -fit=BF -name="Montada2"
+fdisk -size=2 -unit=M -diskName="VIDIC-B.mia" -type=E -fit=WF -name="Montada3"
+fdisk -size=2 -unit=M -diskName="VIDIC-B.mia" -type=P -fit=FF -name="Montada4"
+
+# MONTAR 
 mount -diskName="VIDIC-A.mia" -name="Particion1"
+mount -diskName="VIDIC-A.mia" -name="Particion2"
+mount -diskName="VIDIC-A.mia" -name="Particion4"
+mount -diskName="VIDIC-B.mia" -name="Montada4"
+
+# MOSTRAR MONTADAS
+mounted
+
+# FORMATEAR PARTICIÓN
 mkfs -id=5E1A -type=full
+mkfs -id=5E4B -type=full
+
+# INICIAR SESIÓN
 login -id=5E1A -user=root -pass=123
+
+# CREAR GRUPOS Y USUARIOS
 mkgrp -name=admin
 mkgrp -name=users
 mkusr -user=sebas -pass=12345 -grp=admin
 mkusr -user=guest -pass=1234 -grp=users
+cat -file1="/users.txt"
+
+logout
+
+# CERRAR SESIÓN EN EL DISCO ACTUAL
+# rmdisk -diskName="VIDIC-A.mia"
+
+# VERIFICAR QUE SE ELIMINARON PARTICIONES DEL DISCO A
+mounted
+
+# INICIAR SESIÓN ROOT EN OTRO DISCO
+login -id=5E4B -user=root -pass=123
+mkgrp -name=grpmia
+mkgrp -name=usuarios
+mkusr -user=sebas -pass=12345 -grp=grpmia
+mkusr -user=guest -pass=1234 -grp=usuarios
+mkusr -user=guest2 -pass=1234 -grp=usuarios
+mkusr -user=adminuser -pass=1234 -grp=grpmia
+mkgrp -name=miaproj
+mkgrp -name=biensale
+
+cat -file1="/users.txt"
+
+# CERRAR SESIÓN ROOT
+logout
+
+# INICIAR SESIÓN CON OTRO USUARIOS
+login -id=5E4B -user=sebas -pass=12345
+
+# CREAR DIRECTORIOS Y ARCHIVOS
 mkdir -path="/home"
 mkdir -path="/home/user"
-mkdir -path="/home/user/docs"
+mkdir -path="/home/user/img"
+mkdir -path="/home/user/downloads"
+mkdir -path="/home/user/music"
+mkdir -path="/home/user/pdf"
+mkdir -path="/home/user/xlsx"
+mkdir -path="/home/user/docx"
+mkdir -path="/home/user/txt"
+mkdir -path="/home/user/raw"
+mkdir -path="/home/user/plain"
+mkdir -path="/home/user/u"
+mkdir -path="/home/user/private"
 mkdir -path="/var"
 mkdir -path="/var/logs"
 mkdir -path="/config"
-mkfile -path="/home/a.txt" -size=10
+mkdir -path="/etc"
+mkdir -path="/bin"
+mkdir -path="/private"
+mkdir -path="/boot"
+mkdir -path="/dev"
+mkdir -path="/lib"
+mkdir -path="/lib"
+mkdir -path="/lib64"
+mkdir -path="/media"
+mkdir -path="/root"
+mkdir -path="/sys"
+mkdir -path="/var"
+
+mkfile -path="/home/a.txt" -size=700
 mkfile -path="/home/b.log" -size=15
 mkfile -path="/home/c.csv" -size=20
 mkfile -path="/home/d.json" -size=25
@@ -49,10 +133,20 @@ mkfile -path="/config/d.json" -size=25
 mkfile -path="/config/e.xml" -size=30
 mkfile -path="/config/f1.txt" -size=12
 mkfile -path="/config/f2.txt" -size=14
-rep -id="5E1A" -name="mbr" -namereport="mbr_report"
-rep -id="5E1A" -name="disk" -namereport="disk_report"
-rep -id="5E1A" -name="inode" -namereport="inode_report"
-rep -id="5E1A" -name="block" -namereport="block_report"
-rep -id="5E1A" -name="bm_inode" -namereport="bmInode_report"
-rep -id="5E1A" -name="bm_bloc" -namereport="bmBlock_report"
-rep -id="5E1A" -name="tree" -namereport="tree_report"
+
+rep -id="5E1A" -name="mbr" -namereport="mbr_reportA1"
+rep -id="5E1A" -name="disk" -namereport="disk_reportA1"
+rep -id="5E1A" -name="inode" -namereport="inode_reportA1"
+rep -id="5E1A" -name="block" -namereport="block_reportA1"
+rep -id="5E1A" -name="bm_inode" -namereport="bmInode_reportA1"
+rep -id="5E1A" -name="bm_bloc" -namereport="bmBlock_reportA1"
+rep -id="5E1A" -name="tree" -namereport="tree_reportA1"
+
+rep -id="5E4B" -name="mbr" -namereport="mbr_reportB2"
+rep -id="5E4B" -name="disk" -namereport="disk_reportB2"
+rep -id="5E4B" -name="inode" -namereport="inode_reportB2"
+rep -id="5E4B" -name="block" -namereport="block_reportB2"
+rep -id="5E4B" -name="bm_inode" -namereport="bmInode_reportB2"
+rep -id="5E4B" -name="bm_bloc" -namereport="bmBlock_reportB2"
+rep -id="5E4B" -name="tree" -namereport="tree_reportB2"
+rep -id="5E4B" -name="sb" -namereport="sb_reportB2"

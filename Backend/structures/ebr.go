@@ -15,6 +15,7 @@ type EBR struct {
 	Ebr_part_next  int32    // next EBR byte offset
 	Ebr_part_name  [16]byte // partition name
 }
+// bytes: 1 + 1 + 4 + 4 + 4 + 16 = 30 bytes
 
 func (ebr *EBR) WriteToFile(diskName string, start int) error {
 	wd, err := os.Getwd()
@@ -99,11 +100,13 @@ func (ebr *EBR) ToString() string {
 		"        -> EBR status: %s\n"+
 		"        -> EBR fit: %s\n"+
 		"        -> EBR start: %d\n"+
+		"        -> EBR start of partition: %d\n"+
 		"        -> EBR size: %d\n"+
 		"        -> EBR next: %d\n"+
 		"        -> EBR name: %s\n",
 		string(ebr.Ebr_part_mount[:]),
 		string(ebr.Ebr_part_fit[:]),
+		ebr.Ebr_part_start - 30,
 		ebr.Ebr_part_start,
 		ebr.Ebr_part_s,
 		ebr.Ebr_part_next,

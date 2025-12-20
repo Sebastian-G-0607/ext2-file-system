@@ -12,7 +12,7 @@ type LoggedInUser struct {
 }
 
 func IsUserLoggedIn () bool {
-	return CurrentUser.Username != ""
+	return CurrentUser.Username != "" || CurrentUser.PartitionId != ""
 }
 
 func (lu *LoggedInUser) Print() {

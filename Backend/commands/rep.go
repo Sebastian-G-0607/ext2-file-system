@@ -97,7 +97,7 @@ func try_RepCommand(rep *RepCommand) (string, error) {
 	var file string
 	switch rep.name {
 		case "mbr":
-			file, err = reports.ReportMBR(mountedMbr, rep.nameReport)
+			file, err = reports.ReportMBR(mountedMbr, rep.nameReport, diskName)
 			if err != nil {
 				fmt.Printf("Error: %v\n", err)
 			}
@@ -128,6 +128,11 @@ func try_RepCommand(rep *RepCommand) (string, error) {
 			}
 		case "tree":
 			file, err = reports.ReportTree(mountedMbr, mountedSb, diskName, rep.nameReport)
+			if err != nil {
+				fmt.Printf("Error: %v\n", err)
+			}
+		case "sb":
+			file, err = reports.ReportSB(mountedSb, rep.nameReport, diskName)
 			if err != nil {
 				fmt.Printf("Error: %v\n", err)
 			}

@@ -4,7 +4,6 @@ import (
 	global "Backend/global"
 	structures "Backend/structures"
 	utils "Backend/utils"
-	"bytes"
 	"errors"
 	"fmt"
 	"regexp"
@@ -81,25 +80,21 @@ func ParseLoginCommand(parts []string) (string, error) {
 }
 
 func try_loginUser(login *LoginCommand) (string, error) {
-	// verificar que no haya un usuario ya logueado
 	if global.CurrentUser.Username != "" {
 		return "", errors.New("a user is already logged in")
 	}
-	// obtener el nombre del disco
 	diskName, ok := global.MountedPartitions[login.id]
 
 	if !ok || diskName == "" {
 		return "", fmt.Errorf("partition %s is not mounted", login.id)
 	}
 
-	// leer el mbr del disco
 	mbr := &structures.MBR{}
 	err := mbr.ReadFromFile(diskName)
 	if err != nil {
 		return "", err
 	}
 
-	// obtener la partición con el id
 	partition := &structures.Partition{}
 	for _, part := range mbr.Mbr_partitions {
 		id_part := strings.Trim(string(part.Part_id[:]), "\x00 ")
@@ -110,15 +105,11 @@ func try_loginUser(login *LoginCommand) (string, error) {
 		}
 	}
 
-	fmt.Println("\nlogin: partition found")
-	partition.Print()
-	// ruta absoluta del disco
 	diskPath, err := utils.GetPathOfDisk(diskName)
 	if err != nil {
 		return "", err
 	}
 
-	// leer el superbloque
 	superBlock := &structures.SuperBlock{}
 	err = superBlock.ReadFromFile(diskPath, int64(partition.Part_start))
 	if err != nil {
@@ -127,24 +118,28 @@ func try_loginUser(login *LoginCommand) (string, error) {
 
 	superBlock.Print()
 
-	// leer el bloque de usuarios (bloque 2)
-	contentBlock := &structures.Fileblock{}
-	err = contentBlock.ReadFromFile(diskPath, int64(superBlock.S_block_start+superBlock.S_block_s)) // 2 es el bloque de usuarios
+	inodeIndex, inode, err := utils.GetInodeByPath(diskName, "/users.txt", login.id)
+	if err != nil {
+		return "", fmt.Errorf("error reading file '%s': %v", "/users.txt", err)
+	}
+
+	if inodeIndex == -1 {
+		return "", fmt.Errorf("error reading file '%s': file does not exist", "/users.txt")
+	}
+
+	contentFile, err := utils.ReadContentOfInode(diskPath, *superBlock, inode, inodeIndex)
+	if err != nil {
+		return "", err
+	}
+
+	contentFile = strings.ReplaceAll(contentFile, "\x00", "")
 
 	if err != nil {
 		return "", err
 	}
 
-	fmt.Println("\nlogin: users block found")
-	contentBlock.Print()
-
-	s := string(bytes.TrimRight(contentBlock.B_content[:], "\x00"))
-	if s == "" {
-		return "", errors.New("empty users block")
-	}
-
 	// buscar si hay un usuario con las credenciales dadas
-	uid, username, gid, groupName, err := FindUser(login, s)
+	uid, username, gid, groupName, err := FindUser(login, contentFile)
 	if err != nil {
 		return "", err
 	}

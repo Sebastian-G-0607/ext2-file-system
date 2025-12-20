@@ -285,7 +285,7 @@ func createFile(filePath string, sb *structures.SuperBlock, partitionPath string
 		}
 
 		// buscar un espacio libre en el bloque de carpetas
-		for indexContent := 2; indexContent < len(folderBlock.B_content); indexContent++ {
+		for indexContent := 0; indexContent < len(folderBlock.B_content); indexContent++ {
 			content := folderBlock.B_content[indexContent]
 
 			if content.B_inodo == -1 {

@@ -12,14 +12,13 @@ func ParseLogoutCommand(parts []string) (string, error) {
 	}
 
 	// verificar si hay un usuario logueado
-	if global.CurrentUser.Username == "" {
+	if global.IsUserLoggedIn() == false {
 		return "", fmt.Errorf("no user is currently logged in")
 	}
 
 	// cerrar sesión del usuario actual
 	loggedOutUser := global.CurrentUser.Username
 	global.CurrentUser = global.LoggedInUser{}
-	global.CurrentUser.Print()
 
 	return fmt.Sprintf("logout -> user %s successfully logged out", loggedOutUser), nil
 }

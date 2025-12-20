@@ -14,6 +14,16 @@ var (
 	MountedPartitions map[string]string = make(map[string]string) // save path of partitions
 )
 
+func RemovePartition(id string) error {
+	_, exists := MountedPartitions[id]
+	if !exists {
+		return errors.New("partition not found in mounted partitions")
+	}
+
+	delete(MountedPartitions, id)
+	return nil
+}
+
 func GetMountedPartition(id string) (*structures.Partition, string, error) {
 	path := MountedPartitions[id]
 	if path == "" {

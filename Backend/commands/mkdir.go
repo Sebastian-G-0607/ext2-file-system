@@ -65,6 +65,10 @@ func ParseMkdirCommand(parts []string) (string, error) {
 		return "", errors.New("path is required")
 	}
 
+	if global.CurrentUser.DiskName == "" || global.CurrentUser.PartitionId == "" || global.CurrentUser.Username == "" {
+		return "", errors.New("no user is currently logged in")
+	}
+
 	name, err := try_MkdirCommand(commandParams)
 	if err != nil {
 		return "", err

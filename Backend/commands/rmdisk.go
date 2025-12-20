@@ -1,6 +1,8 @@
 package commands
 
 import (
+	"Backend/global"
+	structures "Backend/structures"
 	"Backend/utils"
 	"fmt"
 	"os"
@@ -52,23 +54,53 @@ func ParseRmdiskCommand(parts []string) (string, error) {
 		return "", fmt.Errorf("diskname parameter is required")
 	}
 
-	removed, err := RemoveDisk(commandParams.diskName)
+	removed, user, err := RemoveDisk(commandParams.diskName)
+	if user != "" {
+		return fmt.Sprintf("rmdisk -> disk was removed successfully: %s. User '%s' was logged out because the disk was removed.", removed, user), err
+	}
 
 	return fmt.Sprintf("rmdisk -> disk was removed successfully: %s", removed), err
 }
 
-func RemoveDisk(diskName string) (string, error) {
+func RemoveDisk(diskName string) (string, string, error) {
 	// obtener la ruta del disco
 	diskPath, err := utils.GetPathOfDisk(diskName)
 	if err != nil {
-		return "", err
+		return "", "", err
 	}
+
+	mbr := &structures.MBR{}
+	err = mbr.ReadFromFile(diskName)
+	if err != nil {
+		return "", "", err
+	}
+
+	var idsToRemove []string
+	for _, partition := range mbr.Mbr_partitions {
+		if partition.Part_id[0] != '0' {
+			id := strings.Trim(string(partition.Part_id[:]), "\x00 ")
+			idsToRemove = append(idsToRemove, id)
+		} 
+	}
+
+	// borrar las particiones montadas en global.MountedPartitions
+	for _, id := range idsToRemove {
+		global.RemovePartition(id)
+	}
+
+	var currentUser = ""
+	// si el usuario actual está usando este disco, desloguearlo
+	if global.CurrentUser.DiskName == diskName {
+		currentUser = global.CurrentUser.Username
+		global.CurrentUser = global.LoggedInUser{}
+	}
+
 
 	// eliminar el archivo del disco
 	err = os.Remove(diskPath)
 	if err != nil {
-		return "", err
+		return "", "", err
 	}
 
-	return diskName, nil
+	return diskName, currentUser, nil
 }

@@ -9,14 +9,14 @@ import (
 	"time"
 )
 
-func ReportMBR(mbr *structures.MBR, name string) (string, error) {
+func ReportMBR(mbr *structures.MBR, name string, diskName string) (string, error) {
 	wd, err := os.Getwd()
 	if err != nil {
 		return "", err
 	}
 
 	dotFileName := wd + "/graphviz/mbr/mbr.dot"
-	outputImage := wd + "/graphviz/mbr/" + name + ".png"
+	outputImage := wd + "/graphviz/mbr/" + name + ".svg"
 
 	dotContent := fmt.Sprintf(`digraph G {
         node [shape=plaintext]
@@ -48,6 +48,37 @@ func ReportMBR(mbr *structures.MBR, name string) (string, error) {
 		if part.Part_type[0] == byte('E') {
 
 		}
+
+		if part.Part_type[0] == byte('E') {
+			// agregar particiones lógicas
+			ebr := &structures.EBR{}
+			ebr.ReadFromFile(diskName, int32(part.Part_start))
+			for ebr.Ebr_part_next != -1 {
+				status := rune(ebr.Ebr_part_mount[0])
+				next := ebr.Ebr_part_next
+				fit := rune(ebr.Ebr_part_fit[0])
+				ebrStart := ebr.Ebr_part_start - 30
+				partStart := ebr.Ebr_part_start
+				size := ebr.Ebr_part_s
+				name := strings.TrimRight(string(ebr.Ebr_part_name[:]), "\x00")
+
+				// agregar a la tabla
+				dotContent += fmt.Sprintf(`
+					<tr><td colspan="2" bgcolor="#1976D2"><font color="white"><b>Logical Partition</b></font></td></tr>
+					<tr><td bgcolor="#64B5F6"><b>ebr_status</b></td><td>%c</td></tr>
+					<tr><td bgcolor="#64B5F6"><b>ebr_fit</b></td><td>%c</td></tr>
+					<tr><td bgcolor="#64B5F6"><b>ebr_start</b></td><td>%d</td></tr>
+					<tr><td bgcolor="#64B5F6"><b>ebr_logical_partition_start</b></td><td>%d</td></tr>
+					<tr><td bgcolor="#64B5F6"><b>ebr_size</b></td><td>%d</td></tr>
+					<tr><td bgcolor="#64B5F6"><b>ebr_name</b></td><td>%s</td></tr>
+				`, status, fit, ebrStart, partStart, size, name)
+
+				if next == -1 {
+					break
+				}
+				ebr.ReadFromFile(diskName, next)
+			}
+		}
 	}
 	dotContent += "</table>>] }"
 
@@ -62,7 +93,7 @@ func ReportMBR(mbr *structures.MBR, name string) (string, error) {
 		return "", fmt.Errorf("error writing to file: %v", err)
 	}
 
-	cmd := exec.Command("dot", "-Tpng", dotFileName, "-o", outputImage)
+	cmd := exec.Command("dot", "-Tsvg", dotFileName, "-o", outputImage)
 	err = cmd.Run()
 	if err != nil {
 		return "", fmt.Errorf("error running Graphviz command: %v", err)
