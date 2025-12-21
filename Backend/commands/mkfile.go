@@ -23,7 +23,7 @@ func ParseMkfileCommand(parts []string) (string, error) {
 
 	parameters := strings.Join(parts, " ")
 
-	re := regexp.MustCompile(`-path="[^"]+"|-path=[^\s]+|-size=\d+|-r`)
+	re := regexp.MustCompile(`-path="[^"]+"|-path=[^\s]+|-size=[+-]?\d+|-r`)
 
 	matches := re.FindAllString(parameters, -1)
 

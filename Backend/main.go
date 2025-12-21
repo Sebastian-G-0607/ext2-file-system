@@ -45,12 +45,21 @@ func parseCommand(w http.ResponseWriter, r *http.Request) {
 	}
 
 	commands := strings.Split(req.Command, "\n")
+
 	var results []string
 
-	for _, cmd := range commands {
+	for _, raw := range commands {
+		cmd := strings.ReplaceAll(raw, "\r", "")
+		cmd = strings.TrimSpace(cmd)
+		if cmd == "" {
+			continue
+		}
 		result, err := analyzer.Lexer(cmd)
 		if err != nil {
 			results = append(results, "error in command -> '"+cmd+"': "+err.Error())
+			continue
+		}
+		if result == "" {
 			continue
 		}
 		results = append(results, result)

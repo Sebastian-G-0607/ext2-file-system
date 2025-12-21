@@ -25,7 +25,7 @@ func ParseFdiskCommand(parts []string) (string, error) {
 
 	parameters := strings.Join(parts, " ")
 
-	re := regexp.MustCompile(`(?i)-size=\d+|-unit=[kKmMBb]|-fit=[bBfFwW]{2}|-diskname="[^"]+"|-diskname=[^\s]+|-type=[PEL]|-name="[^"]+"|-name=[^\s]+`)
+	re := regexp.MustCompile(`(?i)-size=[+-]?\d+|-unit=[kKmMBb]|-fit=[bBfFwW]{2}|-diskname="[^"]+"|-diskname=[^\s]+|-type=[PEL]|-name="[^"]+"|-name=[^\s]+`)
 
 	matches := re.FindAllString(parameters, -1)
 

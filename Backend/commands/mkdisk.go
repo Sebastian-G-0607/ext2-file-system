@@ -33,7 +33,7 @@ func ParseMkdiskCommand(parts []string) (string, error) {
 
 	parameters := strings.Join(parts, " ")
 
-	re := regexp.MustCompile(`(?i)-size=\d+|-unit=[kKmM]|-fit=[bBfFwW]{2}`)
+	re := regexp.MustCompile(`(?i)-size=[+-]?\d+|-unit=[kKmM]|-fit=[bBfFwW]{2}`)
 
 	matches := re.FindAllString(parameters, -1)
 
